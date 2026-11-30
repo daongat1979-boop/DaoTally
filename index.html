@@ -273,6 +273,7 @@
     .board-wrapper {
       position: relative;
       overflow: hidden;
+      touch-action: none;
     }
 
     #pathSvg {
@@ -296,6 +297,7 @@
     .tile-layer {
       position: relative;
       z-index: 20;
+      touch-action: none;
     }
 
     .toast-enter {
@@ -1595,9 +1597,19 @@
             AudioEngine.playWin();
             if (prevSavedResult) {
               state.results[state.roundIdx] = prevSavedResult;
+              renderAll();
               showToast('Optimal route shown — your saved score is intact!');
             } else {
-              showToast('Demo complete (unscored) — hit Reset to solve it yourself!');
+              showToast('Demo done! Resetting in 1.5s for your turn...');
+              setTimeout(() => {
+                if (!state.results[state.roundIdx] && !state.isDemoRunning) {
+                  state.path = [puzzle.startIdx];
+                  state.hintTileIdx = null;
+                  startTimer(0);
+                  renderAll();
+                  showToast('Your turn! Tap or drag from orange START.');
+                }
+              }, 1500);
             }
           }
         }, 620);
@@ -1980,7 +1992,6 @@
         const validNeighbors = new Set(isWon ? [] : neighborsOf(tip, puzzle.size).filter(n => !state.path.includes(n) && !puzzle.tiles[n].isWall));
 
         el.gridEl.style.gridTemplateColumns = `repeat(${puzzle.size}, minmax(0, 1fr))`;
-        el.gridEl.innerHTML = '';
 
         const boardFlipped = typeof puzzle.flipIdx === 'number' && puzzle.flipIdx >= 0 && state.path.includes(puzzle.flipIdx);
         if (el.polarityStatus) {
@@ -1990,7 +2001,19 @@
           el.polarityStatus.className = boardFlipped ? 'text-violet-300 font-black' : 'text-violet-400 font-bold';
         }
 
-        puzzle.tiles.forEach((tile) => {
+        // Reuse existing DOM buttons when tile count matches so iOS Safari never drops touches!
+        if (el.gridEl.children.length !== puzzle.tiles.length) {
+          el.gridEl.innerHTML = '';
+          puzzle.tiles.forEach((tile) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.idx = String(tile.idx);
+            el.gridEl.appendChild(btn);
+          });
+        }
+
+        puzzle.tiles.forEach((tile, i) => {
+          const btn = el.gridEl.children[i];
           const posInPath = state.path.indexOf(tile.idx);
           const isSelected = posInPath !== -1;
           const isTip = tile.idx === tip;
@@ -1999,10 +2022,9 @@
           const tileFlipped = isSelected ? isFlippedAtStep(puzzle, state.path, posInPath) : boardFlipped;
           const effOp = effectiveOp(tile, tileFlipped);
 
-          const btn = document.createElement('button');
-          btn.type = 'button';
           btn.dataset.idx = String(tile.idx);
           btn.disabled = tile.isWall;
+          btn.style.boxShadow = '';
 
           let stateClass = effOp === '-' ? 'tile-op-sub' : effOp === '×' ? 'tile-op-mul' : effOp === '÷' ? 'tile-op-div' : 'tile-op-add';
           if (tile.isWall) stateClass = 'tile-wall';
@@ -2039,15 +2061,6 @@
           }
 
           btn.innerHTML = `${topLeftBadge}${topRightBadge}<span>${formatTile(tile, tileFlipped)}</span>${heatBadge}`;
-
-          btn.addEventListener('pointerdown', (e) => {
-            if (tile.isWall || isWon) return;
-            e.preventDefault();
-            state.isDragging = true;
-            handleTileInteract(tile.idx, false);
-          });
-
-          el.gridEl.appendChild(btn);
         });
 
         requestAnimationFrame(drawPathLines);
@@ -2344,12 +2357,33 @@
         showToast('Copied! Ready to paste into Reddit.');
       }
 
+      el.gridEl.addEventListener('pointerdown', (e) => {
+        const tileBtn = e.target && e.target.closest ? e.target.closest('[data-idx]') : null;
+        if (!tileBtn) return;
+        const idx = Number(tileBtn.dataset.idx);
+        const puzzle = getCurrentPuzzle();
+        if (!puzzle || !puzzle.tiles[idx] || puzzle.tiles[idx].isWall || state.results[state.roundIdx] || state.isPaused || state.isTimedOut) return;
+        e.preventDefault();
+        state.isDragging = true;
+        handleTileInteract(idx, false);
+      });
+
       el.boardContainer.addEventListener('pointermove', (e) => {
         if (!state.isDragging) return;
+        e.preventDefault();
         const target = document.elementFromPoint(e.clientX, e.clientY);
         const tileBtn = target && target.closest ? target.closest('[data-idx]') : null;
         if (tileBtn) handleTileInteract(Number(tileBtn.dataset.idx), true);
       });
+
+      el.boardContainer.addEventListener('touchmove', (e) => {
+        if (!state.isDragging || !e.touches || !e.touches[0]) return;
+        e.preventDefault();
+        const t = e.touches[0];
+        const target = document.elementFromPoint(t.clientX, t.clientY);
+        const tileBtn = target && target.closest ? target.closest('[data-idx]') : null;
+        if (tileBtn) handleTileInteract(Number(tileBtn.dataset.idx), true);
+      }, { passive: false });
 
       window.addEventListener('pointerup', () => { state.isDragging = false; });
       window.addEventListener('pointercancel', () => { state.isDragging = false; });
