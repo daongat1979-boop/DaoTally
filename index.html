@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DaoTally — Daily Math Path Puzzle for Reddit</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --reddit-orange: #FF4500;
+      --reddit-orange-glow: rgba(255, 69, 0, 0.38);
+      --bg-page: radial-gradient(circle at top, #182A31 0%, #0B1416 68%);
+      --bg-shell: #131F23;
+      --bg-sub: #0F191C;
+      --bg-board: #0D1619;
+      --bg-pill: #1A282D;
+      --bg-pill-hover: #24363D;
+      --border-main: #26383F;
+      --border-btn: #2A3E46;
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --tile-add-bg: linear-gradient(160deg, #1B2D34, #162328);
+      --tile-add-border: #2B454F;
+      --tile-add-text: #E2E8F0;
+      --tile-sub-bg: linear-gradient(160deg, #2A1D24, #1F161B);
+      --tile-sub-border: #4D2D3A;
+      --tile-sub-text: #FDA4AF;
+      --tile-mul-bg: linear-gradient(160deg, #2E2517, #221B11);
+      --tile-mul-border: #634C22;
+      --tile-mul-text: #FCD34D;
+      --tile-div-bg: linear-gradient(160deg, #132C2C, #0D2021);
+      --tile-div-border: #1E5F63;
+      --tile-div-text: #5EEAD4;
+      --tile-wall-bg: #0D1518;
+      --tile-wall-border: #1B292E;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: radial-gradient(circle at top, #FFF3EE 0%, #EDF1F5 65%);
+      --bg-shell: #FFFFFF;
+      --bg-sub: #F8FAFC;
+      --bg-board: #F1F5F9;
+      --bg-pill: #F1F5F9;
+      --bg-pill-hover: #E2E8F0;
+      --border-main: #CBD5E1;
+      --border-btn: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --tile-add-bg: linear-gradient(160deg, #FFFFFF, #F1F5F9);
+      --tile-add-border: #CBD5E1;
+      --tile-add-text: #0F172A;
+      --tile-sub-bg: linear-gradient(160deg, #FFF1F2, #FFE4E6);
+      --tile-sub-border: #FDA4AF;
+      --tile-sub-text: #BE123C;
+      --tile-mul-bg: linear-gradient(160deg, #FFFBEB, #FEF3C7);
+      --tile-mul-border: #F59E0B;
+      --tile-mul-text: #B45309;
+      --tile-div-bg: linear-gradient(160deg, #F0FDFA, #CCFBF1);
+      --tile-div-border: #14B8A6;
+      --tile-div-text: #0F766E;
+      --tile-wall-bg: #E2E8F0;
+      --tile-wall-border: #CBD5E1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      transition: background 220ms ease, color 180ms ease;
+    }
+
+    .app-shell {
+      background: var(--bg-shell);
+      border-color: var(--border-main);
+    }
+
+    .surface-sub {
+      background: var(--bg-sub);
+      border-color: var(--border-main);
+    }
+
+    .surface-board {
+      background: var(--bg-board);
+      border-color: var(--border-main);
+    }
+
+    .btn-surface {
+      background: var(--bg-pill);
+      border-color: var(--border-btn);
+      color: var(--text-primary);
+    }
+
+    .btn-surface:hover:not(:disabled) {
+      background: var(--bg-pill-hover);
+    }
+
+    .text-muted {
+      color: var(--text-secondary);
+    }
+
+    .tile-btn {
+      position: relative;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+      touch-action: none;
+    }
+
+    .tile-btn:active:not(:disabled) {
+      transform: scale(0.93);
+    }
+
+    .tile-op-add {
+      background: var(--tile-add-bg);
+      border-color: var(--tile-add-border);
+      color: var(--tile-add-text);
+    }
+    .tile-op-sub {
+      background: var(--tile-sub-bg);
+      border-color: var(--tile-sub-border);
+      color: var(--tile-sub-text);
+    }
+    .tile-op-mul {
+      background: var(--tile-mul-bg);
+      border-color: var(--tile-mul-border);
+      color: var(--tile-mul-text);
+    }
+    .tile-op-div {
+      background: var(--tile-div-bg);
+      border-color: var(--tile-div-border);
+      color: var(--tile-div-text);
+    }
+    .app-shell {
+      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 69, 0, 0.12);
+    }
+
+    .tile-start {
+      background: linear-gradient(145deg, #FF571A, #D93A00) !important;
+      border-color: #FF8C61 !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 20px var(--reddit-orange-glow);
+    }
+
+    .tile-selected {
+      background: linear-gradient(145deg, #0EA5E9, #0284C7) !important;
+      border-color: #7DD3FC !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 18px rgba(14, 165, 233, 0.42);
+      transform: scale(1.03);
+    }
+
+    .tile-tip {
+      box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.65), 0 6px 22px rgba(14, 165, 233, 0.52);
+    }
+
+    .tile-won {
+      background: linear-gradient(145deg, #10B981, #059669) !important;
+      border-color: #6EE7B7 !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.5) !important;
+    }
+
+    .tile-hint {
+      animation: hintPulse 1.05s ease-in-out infinite;
+      border-color: #F59E0B !important;
+    }
+
+    .tile-neighbor {
+      border-color: rgba(56, 189, 248, 0.65) !important;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .tile-flip {
+      background: linear-gradient(155deg, #4C1D95, #31106B) !important;
+      border-color: #A78BFA !important;
+      color: #F5F3FF !important;
+      box-shadow: 0 0 16px rgba(139, 92, 246, 0.4);
+    }
+
+    .tile-flipped-state {
+      animation: flipPop 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes flipPop {
+      0% { transform: rotateY(0deg) scale(1); }
+      50% { transform: rotateY(90deg) scale(0.92); }
+      100% { transform: rotateY(0deg) scale(1); }
+    }
+
+    .tile-wall {
+      background: var(--tile-wall-bg) !important;
+      border-color: var(--tile-wall-border) !important;
+      color: #64748B !important;
+      cursor: not-allowed;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .animate-shake {
+      animation: shake 260ms ease-in-out;
+    }
+
+    @keyframes targetHot {
+      0%, 100% { transform: scale(1); text-shadow: 0 0 0 rgba(255, 69, 0, 0); }
+      50% { transform: scale(1.09); text-shadow: 0 0 18px rgba(255, 106, 51, 0.85); }
+    }
+
+    @keyframes timerUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    .timer-urgent {
+      background: rgba(239, 68, 68, 0.22) !important;
+      border-color: #EF4444 !important;
+      color: #FCA5A5 !important;
+      animation: timerUrgent 550ms ease-in-out infinite;
+    }
+
+    .target-hot {
+      animation: targetHot 900ms ease-in-out infinite;
+      color: #FF7A45 !important;
+    }
+
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.88) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-pop {
+      animation: modalPop 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatPop {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -28px) scale(1.18); }
+    }
+
+    .float-pop {
+      position: absolute;
+      left: 50%;
+      top: 10%;
+      pointer-events: none;
+      z-index: 35;
+      font-weight: 900;
+      font-size: 13px;
+      color: #FFFFFF;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+      animation: floatPop 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .board-wrapper {
+      position: relative;
+      overflow: hidden;
+    }
+
+    #pathSvg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .tile-layer {
+      position: relative;
+      z-index: 20;
+    }
+
+    .toast-enter {
+      animation: toastSlide 200ms ease-out forwards;
+    }
+
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-start px-3 py-3 sm:py-5">
+  <!-- Main App Shell (Sized for Reddit Devvit Interactive Post — Mobile & Desktop) -->
+  <div class="app-shell w-full max-w-md border rounded-2xl shadow-2xl overflow-hidden">
+    <!-- Top Header -->
+    <header class="surface-sub flex items-center justify-between px-3.5 py-2.5 border-b">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF571A] to-[#D93A00] flex items-center justify-center shadow-md font-black text-white text-sm tracking-tight shrink-0">
+          DT
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base font-extrabold tracking-tight leading-none">DaoTally</h1>
+            <span id="modeBadge" class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#FF4500]/20 text-[#FF6A33] border border-[#FF4500]/30">Daily</span>
+            <span id="activeFlairPill" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/35 truncate max-w-[92px]"></span>
+          </div>
+          <p id="dateSubtitle" class="text-[11px] text-muted mt-0.5 leading-none truncate">Loading...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="btnCreate" type="button" title="Create Custom Puzzle" aria-label="Create Custom Puzzle" class="px-2 py-1.5 rounded-lg bg-[#FF4500]/15 hover:bg-[#FF4500]/25 border border-[#FF4500]/35 text-[#FF6A33] text-[11px] font-extrabold transition">
+          ✨ Create
+        </button>
+        <button id="btnLeaderboard" type="button" title="Subreddit Leaderboard" aria-label="Subreddit Leaderboard" class="btn-surface p-1.5 rounded-lg border transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8M12 17v4M6 4h12v5a6 6 0 11-12 0V4zM6 6H3v2a3 3 0 003 3M18 6h3v2a3 3 0 01-3 3"/></svg>
+        </button>
+        <button id="btnTheme" type="button" title="Switch Light/Dark Theme" aria-label="Switch Light/Dark Theme" class="btn-surface p-1.5 rounded-lg border transition">
+          <svg id="iconSun" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+          <svg id="iconMoon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+        <button id="btnMute" type="button" title="Toggle Sound" aria-label="Toggle Sound" class="btn-surface p-1.5 rounded-lg border transition">
+          <svg id="iconSoundOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
+          <svg id="iconSoundOff" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg>
+        </button>
+        <button id="btnHelp" type="button" title="How to Play" aria-label="How to Play" class="btn-surface p-1.5 rounded-lg border transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Round Selector & Stats Strip -->
+    <div class="px-3.5 pt-2.5 pb-2 flex items-center justify-between gap-2">
+      <div id="roundTabs" class="flex items-center gap-1.5 flex-1">
+        <!-- Populated by JS -->
+      </div>
+      <div class="flex items-center gap-1.5 text-xs font-semibold shrink-0">
+        <span class="btn-surface flex items-center gap-1 px-2 py-1 rounded-lg border" title="Daily Streak">
+          <span class="text-orange-400">🔥</span><span id="streakVal">0</span>
+        </span>
+        <button id="btnPause" type="button" class="btn-surface flex items-center gap-1 px-2 py-1 rounded-lg border tabular-nums hover:border-sky-400/60 transition" title="Pause & Save Progress">
+          <span id="pauseIcon">⏸</span><span id="timerVal">0:00</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Daily Flair Motivation Strip -->
+    <div id="flairQuestBar" class="px-3.5 pb-2">
+      <div class="flex items-center justify-between text-[10px] font-bold mb-1">
+        <span id="flairQuestText" class="text-amber-400">✨ Clear 3 rounds to unlock today's Reddit Flair</span>
+        <span id="flairQuestStars" class="text-muted tabular-nums">0 / 9 ⭐</span>
+      </div>
+      <div class="h-1.5 w-full rounded-full bg-slate-500/20 overflow-hidden">
+        <div id="flairQuestFill" class="h-full rounded-full bg-gradient-to-r from-[#FF571A] via-amber-400 to-emerald-400 transition-all duration-500" style="width: 4%;"></div>
+      </div>
+    </div>
+
+    <!-- Target & Current Score HUD + Heat Meter -->
+    <div class="px-3.5 pb-2.5">
+      <div class="surface-sub grid grid-cols-3 gap-2 border rounded-xl p-2.5 items-center">
+        <div class="text-center">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-muted">Current</div>
+          <div id="currentVal" class="text-2xl font-black text-sky-400 tabular-nums leading-tight mt-0.5">0</div>
+        </div>
+        <div class="text-center border-x border-[var(--border-main)] px-1">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-orange-400">Target</div>
+          <div id="targetVal" class="text-3xl font-black tabular-nums leading-tight">0</div>
+        </div>
+        <div class="text-center">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-muted">Par Steps</div>
+          <div id="stepsVal" class="text-lg font-extrabold tabular-nums leading-tight mt-0.5">0 / 3</div>
+        </div>
+      </div>
+
+      <!-- Animated Heat Meter -->
+      <div class="mt-2 h-1.5 w-full rounded-full bg-slate-500/20 overflow-hidden">
+        <div id="heatBar" class="h-full rounded-full transition-all duration-300" style="width: 15%; background: #38BDF8;"></div>
+      </div>
+
+      <!-- Live Equation Ribbon + Distance Clue -->
+      <div class="surface-sub mt-2 flex items-center justify-between gap-2 border rounded-xl px-3 py-1.5 min-h-[36px]">
+        <div id="equationText" class="text-xs sm:text-sm font-mono font-semibold truncate">
+          Start at orange tile →
+        </div>
+        <span id="deltaBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-500/20 shrink-0 tabular-nums">
+          —
+        </span>
+      </div>
+    </div>
+
+    <!-- Interactive Puzzle Grid -->
+    <div class="px-3.5 pb-2.5">
+      <div id="boardContainer" class="surface-board board-wrapper w-full aspect-square max-w-[356px] mx-auto border rounded-2xl p-3">
+        <svg id="pathSvg" aria-hidden="true"></svg>
+        <canvas id="fxCanvas" aria-hidden="true"></canvas>
+        <div id="gridEl" class="tile-layer grid gap-2.5 w-full h-full">
+          <!-- Tiles rendered by JS -->
+        </div>
+        <!-- Pause / Saved-Progress Overlay -->
+        <div id="pauseOverlay" class="hidden absolute inset-0 z-30 flex-col items-center justify-center bg-[#0B1416]/90 backdrop-blur-sm p-5 text-center rounded-2xl">
+          <div class="text-3xl mb-1.5">⏸️</div>
+          <h3 class="text-base font-black text-white">Progress Safely Saved</h3>
+          <p class="text-xs text-slate-300 mt-1 max-w-[230px]">Your score, streak & trail are saved. Take a break and continue whenever you're ready!</p>
+          <button id="btnResume" type="button" class="mt-4 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#FF571A] to-[#D93A00] hover:brightness-110 text-xs font-extrabold text-white shadow-lg transition">
+            ▶ Resume Trail
+          </button>
+        </div>
+        <!-- Time's Up Overlay -->
+        <div id="timeoutOverlay" class="hidden absolute inset-0 z-30 flex-col items-center justify-center bg-[#0B1416]/92 backdrop-blur-sm p-5 text-center rounded-2xl">
+          <div class="text-3xl mb-1.5">⏱️</div>
+          <h3 class="text-base font-black text-rose-400">Time's Up!</h3>
+          <p id="timeoutMsg" class="text-xs text-slate-300 mt-1 max-w-[230px]">You ran out of time for this round. Retry to beat the clock!</p>
+          <div class="mt-4 flex gap-2">
+            <button id="btnRetryRound" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#FF571A] to-[#D93A00] hover:brightness-110 text-xs font-extrabold text-white shadow-lg transition">
+              🔄 Retry Round
+            </button>
+            <button id="btnTimeoutDemo" type="button" class="px-3.5 py-2.5 rounded-xl bg-[#1A282D] hover:bg-[#24363D] border border-[#2A3E46] text-xs font-bold text-emerald-400 transition">
+              ▶ Watch Demo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post-Solve Community Heatmap Bar (appears once current round is solved) -->
+      <div id="heatmapBar" class="hidden mt-2 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-orange-500/10 border border-orange-500/30">
+        <span id="heatmapInsight" class="text-[11px] font-semibold text-orange-300 truncate">
+          🔥 See how r/DaoTally solved today
+        </span>
+        <button id="btnToggleHeatmap" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#FF4500] hover:brightness-110 text-white text-[11px] font-extrabold transition">
+          Heatmap: OFF
+        </button>
+      </div>
+    </div>
+
+    <!-- Action Controls -->
+    <div class="px-3.5 pb-3 flex items-center justify-between gap-1.5">
+      <button id="btnUndo" type="button" class="btn-surface flex-1 py-2 px-2 rounded-xl border text-xs font-bold transition disabled:opacity-40">
+        ↩ Undo
+      </button>
+      <button id="btnReset" type="button" class="btn-surface flex-1 py-2 px-2 rounded-xl border text-xs font-bold transition disabled:opacity-40">
+        ↺ Reset
+      </button>
+      <button id="btnHint" type="button" class="flex-1 py-2 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-bold text-amber-400 transition disabled:opacity-40">
+        💡 Hint
+      </button>
+      <button id="btnDemo" type="button" class="flex-1 py-2 px-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-bold text-emerald-400 transition" title="Watch automated step-by-step solution">
+        ▶ Demo
+      </button>
+      <button id="btnPractice" type="button" class="btn-surface py-2 px-2.5 rounded-xl border text-xs font-bold text-sky-400 transition" title="Switch between Daily and Endless Practice">
+        🎲 Practice
+      </button>
+    </div>
+
+    <!-- Subtle Footer Tip & Community Counter -->
+    <div class="surface-sub px-3.5 py-2 border-t flex items-center justify-between text-[11px] text-muted">
+      <span id="communityPulseFooter">r/DaoTally · <strong class="text-[var(--text-primary)]">142</strong> solved · <span id="polarityStatus" class="text-violet-400 font-bold">☯ Normal</span></span>
+      <button id="btnViewSummary" type="button" class="hidden text-emerald-400 font-bold hover:underline shrink-0 ml-2">
+        Result Card →
+      </button>
+    </div>
+  </div>
+
+  <!-- Round Clear Banner Modal -->
+  <div id="roundModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="app-shell modal-pop w-full max-w-sm border rounded-2xl p-5 shadow-2xl text-center">
+      <div id="roundStarsDisplay" class="text-3xl tracking-widest mb-1">⭐⭐⭐</div>
+      <div id="roundCrownBadge" class="hidden mb-1.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-[11px] font-black text-cyan-300">
+        👑 💎 Diamond Crown Collected!
+      </div>
+      <h2 id="roundModalTitle" class="text-xl font-black">Round Clear!</h2>
+      <p id="roundModalCheer" class="text-xs font-semibold text-amber-400 mt-1">Flawless balance!</p>
+      <p id="roundModalSub" class="text-[11px] text-muted mt-1">Hit target in optimal steps.</p>
+
+      <div id="roundPercentilePill" class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[11px] font-bold text-emerald-400">
+        ⚡ Faster than 82% of r/DaoTally players
+      </div>
+
+      <div class="surface-board mt-3 border rounded-xl p-3 font-mono text-xs text-emerald-400 font-bold" id="roundModalFormula">
+        (4 + 5) × 2 = 18
+      </div>
+
+      <div class="mt-4 flex gap-2">
+        <button id="btnInspectHeatmap" type="button" class="btn-surface flex-1 py-2.5 rounded-xl border text-xs font-bold transition">
+          🔥 View Heatmap
+        </button>
+        <button id="btnNextRound" type="button" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#FF571A] to-[#E03D00] hover:brightness-110 text-xs font-extrabold text-white shadow-lg transition">
+          Next Round →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Summary / Reddit-Native Share & Flair Card Modal -->
+  <div id="summaryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="app-shell w-full max-w-sm border rounded-2xl p-5 shadow-2xl my-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Daily Complete</span>
+          <h2 id="summaryTitle" class="text-lg font-black">DaoTally Daily</h2>
+        </div>
+        <button id="btnCloseSummary" type="button" aria-label="Close" class="btn-surface p-1.5 rounded-lg border">✕</button>
+      </div>
+
+      <div class="grid grid-cols-4 gap-1.5 mt-3">
+        <div class="surface-sub border rounded-xl p-2 text-center">
+          <div class="text-[9px] uppercase text-muted font-bold">Stars</div>
+          <div id="sumStars" class="text-base font-black text-amber-400 mt-0.5">9/9</div>
+        </div>
+        <div class="surface-sub border rounded-xl p-2 text-center">
+          <div class="text-[9px] uppercase text-muted font-bold">Time</div>
+          <div id="sumTime" class="text-base font-black text-sky-400 mt-0.5 tabular-nums">0:42</div>
+        </div>
+        <div class="surface-sub border rounded-xl p-2 text-center">
+          <div class="text-[9px] uppercase text-muted font-bold">Streak</div>
+          <div id="sumStreak" class="text-base font-black text-orange-400 mt-0.5">🔥 1</div>
+        </div>
+        <div class="surface-sub border rounded-xl p-2 text-center">
+          <div class="text-[9px] uppercase text-muted font-bold">Rank</div>
+          <div id="sumPercentile" class="text-sm font-black text-emerald-400 mt-1">Top 12%</div>
+        </div>
+      </div>
+
+      <!-- Unlockable Reddit User Flair Banner -->
+      <div class="mt-3 flex items-center justify-between gap-2 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2.5">
+        <div class="min-w-0">
+          <div class="text-[10px] uppercase font-bold text-amber-400 tracking-wider">Reddit Flair Unlocked</div>
+          <div id="unlockedFlairName" class="text-xs font-extrabold truncate mt-0.5">🔥 Trailblazer</div>
+        </div>
+        <button id="btnClaimFlair" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#0B1416] text-[11px] font-black transition">
+          Claim Flair
+        </button>
+      </div>
+
+      <!-- Reddit Comment Thread Preview -->
+      <div class="surface-board mt-3 border rounded-xl p-3">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-gradient-to-br from-[#FF571A] to-amber-500 flex items-center justify-center text-[10px] font-black text-white">u</span>
+            <span class="text-[11px] font-bold">u/You</span>
+            <span id="commentFlairTag" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30"></span>
+          </div>
+          <span id="commentPostedBadge" class="text-[10px] text-emerald-400 font-semibold">Spoiler-Free</span>
+        </div>
+        <pre id="sharePreview" class="text-[11px] font-mono whitespace-pre-wrap leading-snug select-text"></pre>
+      </div>
+
+      <div class="mt-3.5 flex flex-col gap-2">
+        <button id="btnPostRedditComment" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#FF571A] to-[#D93A00] hover:brightness-110 text-xs font-extrabold text-white shadow-lg transition">
+          💬 Post Result to Reddit Comments
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnShareComment" type="button" class="btn-surface py-2 rounded-xl border text-xs font-bold transition">
+            📋 Copy Text
+          </button>
+          <button id="btnPlayPracticeFromSum" type="button" class="btn-surface py-2 rounded-xl border text-xs font-bold text-sky-400 transition">
+            🎲 Practice
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Your Own Puzzle Modal (Community UGC Mode) -->
+  <div id="createModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="app-shell w-full max-w-sm border rounded-2xl p-5 shadow-2xl my-auto">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-orange-400">Community Maker</span>
+          <h2 class="text-lg font-black">Create a DaoTally Post</h2>
+        </div>
+        <button id="btnCloseCreate" type="button" aria-label="Close" class="btn-surface p-1.5 rounded-lg border">✕</button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex gap-1">
+          <button id="btnMaker3x3" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold border bg-[#FF4500]/20 border-[#FF4500] text-white">3×3</button>
+          <button id="btnMaker4x4" type="button" class="btn-surface px-2.5 py-1 rounded-lg text-xs font-bold border">4×4</button>
+        </div>
+        <button id="btnMakerRoll" type="button" class="btn-surface px-2.5 py-1 rounded-lg text-xs font-bold border text-sky-400">
+          🎲 Roll Fresh Grid
+        </button>
+      </div>
+
+      <p id="makerHint" class="text-[11px] text-muted mb-2">
+        Tap tiles from the orange <strong class="text-orange-400">START</strong> to record your target solution (min 2 steps), or tap <strong>Edit Tiles</strong> to change numbers.
+      </p>
+
+      <div class="flex items-center justify-between surface-sub border rounded-xl px-3 py-2 mb-2.5 text-xs">
+        <span>Target: <strong id="makerTargetVal" class="text-orange-400 text-sm">—</strong></span>
+        <span>Steps: <strong id="makerStepsVal" class="text-sky-400">0</strong></span>
+        <button id="btnMakerModeToggle" type="button" class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 border border-sky-500/35 text-[11px] font-bold">
+          Mode: Record Path
+        </button>
+      </div>
+
+      <div id="makerGrid" class="surface-board grid gap-2 p-2.5 rounded-xl border aspect-square max-w-[270px] mx-auto">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="mt-3.5 flex flex-col gap-2">
+        <button id="btnMakerPost" type="button" disabled class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#FF571A] to-[#D93A00] hover:brightness-110 disabled:opacity-40 text-xs font-extrabold text-white shadow-lg transition">
+          🚀 Post Challenge to r/DaoTally
+        </button>
+        <button id="btnMakerPlay" type="button" disabled class="btn-surface w-full py-2 rounded-xl border disabled:opacity-40 text-xs font-bold transition">
+          ▶ Test-Play My Puzzle Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How to Play Modal -->
+  <div id="helpModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="app-shell w-full max-w-sm border rounded-2xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-black">How to Play DaoTally</h2>
+        <button id="btnCloseHelp" type="button" aria-label="Close" class="btn-surface p-1.5 rounded-lg border">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs text-muted leading-relaxed">
+        <div class="surface-sub flex items-start gap-2.5 p-2.5 rounded-xl border">
+          <span class="w-6 h-6 rounded-lg bg-[#FF4500] text-white font-black flex items-center justify-center shrink-0">1</span>
+          <p><strong class="text-[var(--text-primary)]">Start at the orange tile.</strong> Tap or drag to adjacent tiles (up, down, left, right) to build a continuous math trail.</p>
+        </div>
+        <div class="surface-sub flex items-start gap-2.5 p-2.5 rounded-xl border">
+          <span class="w-6 h-6 rounded-lg bg-sky-500 text-white font-black flex items-center justify-center shrink-0">2</span>
+          <p><strong class="text-[var(--text-primary)]">Signature ☯ Dao Flip:</strong> Stepping on a purple <strong class="text-violet-400">☯</strong> tile flips all remaining <strong>+</strong> and <strong class="text-rose-400">−</strong> tiles on the board! Collect <strong class="text-cyan-400">💎</strong> along the way for a 👑 Crown.</p>
+        </div>
+        <div class="surface-sub flex items-start gap-2.5 p-2.5 rounded-xl border">
+          <span class="w-6 h-6 rounded-lg bg-emerald-500 text-white font-black flex items-center justify-center shrink-0">3</span>
+          <p><strong class="text-[var(--text-primary)]">Heatmap & Create Mode:</strong> After solving, toggle the <strong>Community Heatmap</strong> to see which tiles Redditors picked, or tap <strong>✨ Create</strong> to publish your own puzzle!</p>
+        </div>
+      </div>
+      <button id="btnGotIt" type="button" class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-[#FF571A] to-[#D93A00] text-xs font-extrabold text-white">
+        Let's Play
+      </button>
+    </div>
+  </div>
+
+  <!-- Subreddit Leaderboard Modal -->
+  <div id="leaderboardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="app-shell w-full max-w-sm border rounded-2xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-1">
+        <h2 class="text-lg font-black">r/DaoTally Daily Board</h2>
+        <button id="btnCloseLeaderboard" type="button" aria-label="Close" class="btn-surface p-1.5 rounded-lg border">✕</button>
+      </div>
+      <p class="text-[11px] text-muted mb-3">⚡ Ranked by <strong class="text-sky-400">fastest total time</strong> (#1 = quickest solver) · Devvit Redis ready.</p>
+      <div id="leaderboardList" class="space-y-1.5">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-emerald-600 text-white text-xs font-bold shadow-xl border border-emerald-400/40 whitespace-nowrap">
+    Copied!
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[ch]);
+      }
+
+      function safeHexColor(val) {
+        return typeof val === 'string' && /^#[0-9a-fA-F]{3,6}$/.test(val) ? val : '#FF4500';
+      }
+
+      function safeNonNegInt(val, maxVal) {
+        const n = Number(val);
+        if (!Number.isFinite(n) || n < 0) return 0;
+        return Math.min(Math.floor(n), maxVal);
+      }
+
+      function safeParseStorage(raw) {
+        if (typeof raw !== 'string' || raw.length > 20000) return null;
+        try {
+          const obj = JSON.parse(raw);
+          if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+          return obj;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function isValidPathForPuzzle(puzzle, path, requireWin) {
+        if (!puzzle || !Array.isArray(path) || path.length < 1 || path.length > puzzle.tiles.length) return false;
+        if (requireWin && path.length < 3) return false;
+        if (path[0] !== puzzle.startIdx) return false;
+        const seen = new Set([path[0]]);
+        let val = puzzle.tiles[path[0]].num;
+        let flipped = false;
+        for (let i = 1; i < path.length; i++) {
+          const idx = path[i];
+          if (!Number.isInteger(idx) || idx < 0 || idx >= puzzle.tiles.length) return false;
+          const tile = puzzle.tiles[idx];
+          if (seen.has(idx) || !tile || tile.isWall) return false;
+          if (!isAdjacent(path[i - 1], idx, puzzle.size)) return false;
+          if (tile.op === '÷' && val % tile.num !== 0) return false;
+          val = applyOp(val, tile, flipped);
+          if (tile.isFlip) flipped = true;
+          seen.add(idx);
+        }
+        if (requireWin && val !== puzzle.target) return false;
+        return true;
+      }
+
+      // ============================================================
+      // 1. DEVVIT BRIDGE LAYER (Swap to /api/* endpoints in Devvit Web)
+      // ============================================================
+      const DevvitBridge = {
+        async submitDailyScore(payload) {
+          return { ok: true, percentile: computePercentile(payload.totalStars, payload.totalTime) };
+        },
+        async postResultComment(markdownText) {
+          return { ok: true, postedAt: new Date().toISOString() };
+        },
+        async setUserFlair(flairText) {
+          return { ok: true, flair: flairText };
+        },
+        async publishCustomPost(customPuzzle) {
+          // In Devvit Web: fetch('/api/create-post', { method: 'POST', body: JSON.stringify(customPuzzle) })
+          return { ok: true, postId: 't3_daotally_' + Math.floor(1000 + Math.random() * 9000) };
+        },
+        getTileHeatmap(puzzle) {
+          // Deterministic community usage % per tile (in Devvit Web, fetched from Redis hGetAll)
+          const rng = mulberry32(hashString(`heat-${puzzle.target}-${puzzle.size}-${puzzle.startIdx}`));
+          const solSet = new Set(puzzle.solution);
+          return puzzle.tiles.map((t) => {
+            if (t.isWall) return 0;
+            if (t.isStart) return 100;
+            if (solSet.has(t.idx)) return Math.floor(54 + rng() * 34);
+            return Math.floor(8 + rng() * 36);
+          });
+        },
+        async getLeaderboard(userEntry) {
+          const base = [
+            { user: 'u/euler_trail', avatarBg: '#FF4500', flair: '⚡ Speedrunner', stars: 9, time: 22.4, isYou: false },
+            { user: 'u/grid_runner99', avatarBg: '#8B5CF6', flair: '🔥 Trailblazer', stars: 8, time: 28.9, isYou: false },
+            { user: 'u/mental_math_pro', avatarBg: '#0EA5E9', flair: '👑 Diamond Master', stars: 9, time: 34.2, isYou: false },
+            { user: 'u/daily_puzzler', avatarBg: '#10B981', flair: '🧭 Path Finder', stars: 7, time: 41.5, isYou: false }
+          ];
+          if (userEntry) base.push(userEntry);
+          // Fastest total time ranks #1, stars break exact ties
+          base.sort((a, b) => (a.time - b.time) || (b.stars - a.stars));
+          return base;
+        }
+      };
+
+      function computePercentile(stars, timeSec) {
+        let pct = 55;
+        if (stars >= 9) pct = timeSec <= 40 ? 94 : timeSec <= 65 ? 86 : 78;
+        else if (stars >= 7) pct = timeSec <= 50 ? 74 : 64;
+        else if (stars >= 5) pct = 48;
+        else pct = 32;
+        return pct;
+      }
+
+      function getUnlockedFlair(totalStars, totalTime, gemsCollected) {
+        if (totalStars === 9 && gemsCollected >= 2) return '👑 Diamond Master';
+        if (totalStars === 9 && totalTime <= 45) return '⚡ Speedrunner';
+        if (totalStars === 9) return '🔥 Trailblazer';
+        if (totalStars >= 7) return '🧭 Path Finder';
+        return '🎯 Daily Solver';
+      }
+
+      // ============================================================
+      // 2. SEEDED PRNG
+      // ============================================================
+      function hashString(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function getUTCDateKey() {
+        const now = new Date();
+        const y = now.getUTCFullYear();
+        const m = String(now.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(now.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      // ============================================================
+      // 3. SOUND ENGINE (Web Audio API)
+      // ============================================================
+      const AudioEngine = {
+        ctx: null,
+        muted: false,
+        ensure() {
+          if (this.muted) return null;
+          if (!this.ctx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) this.ctx = new Ctx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        },
+        playStep(stepIdx, isSpecial) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const pentatonic = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
+          const freq = pentatonic[Math.min(stepIdx, pentatonic.length - 1)] * (isSpecial ? 1.25 : 1);
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = isSpecial ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(0.14, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.17);
+        },
+        playTick() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+          gain.gain.setValueAtTime(0.04, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.06);
+        },
+        playUndo() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(240, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(160, ctx.currentTime + 0.09);
+          gain.gain.setValueAtTime(0.1, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.11);
+        },
+        playWin(grand) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const notes = grand
+            ? [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5]
+            : [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            const start = ctx.currentTime + idx * 0.07;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.15, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.3);
+          });
+        }
+      };
+
+      // ============================================================
+      // 4. PARTICLE FX CANVAS (Spark Bursts on Tile Connect)
+      // ============================================================
+      const ParticleFX = {
+        canvas: null,
+        ctx: null,
+        particles: [],
+        rafId: null,
+        init(canvas) {
+          this.canvas = canvas;
+          this.ctx = canvas.getContext('2d');
+          this.resize();
+        },
+        resize() {
+          if (!this.canvas || !this.canvas.parentElement) return;
+          const r = this.canvas.parentElement.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          this.canvas.width = Math.max(1, Math.floor(r.width * dpr));
+          this.canvas.height = Math.max(1, Math.floor(r.height * dpr));
+          if (this.ctx) this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        },
+        burst(x, y, color, count) {
+          for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+            const speed = 1.6 + Math.random() * 2.8;
+            this.particles.push({
+              x, y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              life: 1,
+              size: 2.5 + Math.random() * 2.5,
+              color
+            });
+          }
+          if (!this.rafId) this.loop();
+        },
+        loop() {
+          if (!this.ctx || !this.canvas) return;
+          const w = this.canvas.width;
+          const h = this.canvas.height;
+          this.ctx.clearRect(0, 0, w, h);
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vx *= 0.94;
+            p.vy *= 0.94;
+            p.life -= 0.045;
+            if (p.life <= 0) {
+              this.particles.splice(i, 1);
+              continue;
+            }
+            this.ctx.globalAlpha = p.life;
+            this.ctx.fillStyle = p.color;
+            this.ctx.beginPath();
+            this.ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+            this.ctx.fill();
+          }
+          this.ctx.globalAlpha = 1;
+          if (this.particles.length > 0) {
+            this.rafId = requestAnimationFrame(() => this.loop());
+          } else {
+            this.rafId = null;
+          }
+        }
+      };
+
+      // ============================================================
+      // 5. PUZZLE GENERATOR (Guaranteed Solvable + Bonus Gem 💎)
+      // ============================================================
+      const ROUND_CONFIGS = [
+        { id: 0, label: 'Warm-up', size: 3, parSteps: 3, timeLimitSec: 25, allowMul: false, allowDiv: false, walls: 0, hasGem: false, hasFlip: false },
+        { id: 1, label: 'Daily',   size: 4, parSteps: 4, timeLimitSec: 35, allowMul: true,  allowDiv: false, walls: 0, hasGem: true,  hasFlip: true  },
+        { id: 2, label: 'Master',  size: 4, parSteps: 5, timeLimitSec: 50, allowMul: true,  allowDiv: true,  walls: 2, hasGem: true,  hasFlip: true  }
+      ];
+
+      function neighborsOf(idx, size) {
+        const r = Math.floor(idx / size);
+        const c = idx % size;
+        const out = [];
+        if (r > 0) out.push((r - 1) * size + c);
+        if (r < size - 1) out.push((r + 1) * size + c);
+        if (c > 0) out.push(r * size + (c - 1));
+        if (c < size - 1) out.push(r * size + (c + 1));
+        return out;
+      }
+
+      function effectiveOp(tile, isFlipped) {
+        if (!isFlipped) return tile.op;
+        if (tile.op === '+') return '-';
+        if (tile.op === '-') return '+';
+        return tile.op;
+      }
+
+      function applyOp(val, tile, isFlipped) {
+        const op = effectiveOp(tile, Boolean(isFlipped));
+        if (op === '+') return val + tile.num;
+        if (op === '-') return val - tile.num;
+        if (op === '×') return val * tile.num;
+        if (op === '÷') return Math.floor(val / tile.num);
+        return tile.num;
+      }
+
+      function formatTile(tile, isFlipped) {
+        if (tile.isWall) return '🔒';
+        if (tile.isStart) return String(tile.num);
+        const op = effectiveOp(tile, Boolean(isFlipped));
+        if (op === '-') return `−${tile.num}`;
+        return `${op}${tile.num}`;
+      }
+
+      function generatePuzzle(config, seedStr) {
+        const rng = mulberry32(hashString(seedStr));
+        const { size, parSteps, allowMul, allowDiv, walls, hasGem, hasFlip } = config;
+        const totalCells = size * size;
+
+        for (let attempt = 0; attempt < 80; attempt++) {
+          const startIdx = Math.floor(rng() * totalCells);
+          const walk = [startIdx];
+          const visited = new Set([startIdx]);
+          let ok = true;
+
+          for (let s = 0; s < parSteps; s++) {
+            const curr = walk[walk.length - 1];
+            const cands = neighborsOf(curr, size).filter(n => !visited.has(n));
+            if (cands.length === 0) { ok = false; break; }
+            const next = cands[Math.floor(rng() * cands.length)];
+            walk.push(next);
+            visited.add(next);
+          }
+          if (!ok) continue;
+
+          const tiles = new Array(totalCells).fill(null);
+          const startVal = 2 + Math.floor(rng() * 7);
+          tiles[startIdx] = { idx: startIdx, isStart: true, isWall: false, isGem: false, isFlip: false, op: 'start', num: startVal };
+
+          const flipStepPos = hasFlip ? Math.min(2, walk.length - 2) : -1;
+          const flipIdx = flipStepPos >= 1 ? walk[flipStepPos] : -1;
+
+          let running = startVal;
+          let mulCount = 0;
+          let mathOk = true;
+
+          for (let i = 1; i < walk.length; i++) {
+            const cellIdx = walk[i];
+            const choices = [];
+            for (let n = 2; n <= 9; n++) {
+              if (running + n <= 95) choices.push({ op: '+', num: n, w: 3 });
+            }
+            for (let n = 1; n <= 7; n++) {
+              if (running - n >= 2) choices.push({ op: '-', num: n, w: 2 });
+            }
+            const maxMul = config.id === 2 ? 2 : 1;
+            if (allowMul && mulCount < maxMul && running >= 3 && running <= 32) {
+              if (running * 2 <= 96) choices.push({ op: '×', num: 2, w: 5 });
+              if (config.id === 2 && running * 3 <= 96) choices.push({ op: '×', num: 3, w: 4 });
+            }
+            if (allowDiv && running >= 8 && running % 2 === 0) {
+              choices.push({ op: '÷', num: 2, w: 5 });
+            }
+            if (choices.length === 0) { mathOk = false; break; }
+            const totalW = choices.reduce((acc, c) => acc + c.w, 0);
+            let pick = rng() * totalW;
+            let chosen = choices[0];
+            for (const c of choices) {
+              pick -= c.w;
+              if (pick <= 0) { chosen = c; break; }
+            }
+            if (chosen.op === '×') mulCount++;
+            running = applyOp(running, chosen, false);
+            const afterFlip = flipStepPos >= 1 && i > flipStepPos;
+            const storedOp = afterFlip ? (chosen.op === '+' ? '-' : chosen.op === '-' ? '+' : chosen.op) : chosen.op;
+            tiles[cellIdx] = {
+              idx: cellIdx,
+              isStart: false,
+              isWall: false,
+              isGem: false,
+              isFlip: cellIdx === flipIdx,
+              op: storedOp,
+              num: chosen.num
+            };
+          }
+
+          if (!mathOk || running === startVal || running < 12 || running > 99) continue;
+          if (allowMul && mulCount === 0) continue;
+
+          // Place Bonus Gem on an intermediate node distinct from flipIdx
+          let gemIdx = -1;
+          if (hasGem && walk.length >= 3) {
+            const gemCands = walk.slice(1, -1).filter(idx => idx !== flipIdx);
+            if (gemCands.length > 0) {
+              gemIdx = gemCands[Math.floor(rng() * gemCands.length)];
+              tiles[gemIdx].isGem = true;
+            }
+          }
+
+          const freeIndices = [];
+          for (let i = 0; i < totalCells; i++) {
+            if (!visited.has(i)) freeIndices.push(i);
+          }
+          for (let i = freeIndices.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            [freeIndices[i], freeIndices[j]] = [freeIndices[j], freeIndices[i]];
+          }
+
+          for (let w = 0; w < walls && w < freeIndices.length; w++) {
+            const wi = freeIndices[w];
+            tiles[wi] = { idx: wi, isStart: false, isWall: true, isGem: false, isFlip: false, op: 'wall', num: 0 };
+          }
+
+          for (let i = 0; i < totalCells; i++) {
+            if (tiles[i]) continue;
+            const roll = rng();
+            let op = '+';
+            let num = 2 + Math.floor(rng() * 8);
+            if (roll < 0.36) {
+              op = '-';
+              num = 1 + Math.floor(rng() * 6);
+            } else if (allowDiv && roll > 0.86) {
+              op = '÷';
+              num = 2;
+            } else if (allowMul && roll > 0.74) {
+              op = '×';
+              num = config.id === 2 && rng() > 0.6 ? 3 : 2;
+            }
+            tiles[i] = { idx: i, isStart: false, isWall: false, isGem: false, isFlip: false, op, num };
+          }
+
+          // Reject trivial 1-step wins from START
+          const hasTrivial1Step = neighborsOf(startIdx, size).some((n) => {
+            const nt = tiles[n];
+            return nt && !nt.isWall && applyOp(startVal, nt) === running;
+          });
+          if (hasTrivial1Step) continue;
+
+          return { config, size, startIdx, gemIdx, flipIdx, target: running, parSteps, solution: walk, tiles };
+        }
+
+        const fallbackTiles = [
+          { idx: 0, isStart: true, isWall: false, isGem: false, op: 'start', num: 4 },
+          { idx: 1, isStart: false, isWall: false, isGem: false, op: '+', num: 5 },
+          { idx: 2, isStart: false, isWall: false, isGem: false, op: '+', num: 3 },
+          { idx: 3, isStart: false, isWall: false, isGem: false, op: '-', num: 2 },
+          { idx: 4, isStart: false, isWall: false, isGem: false, op: '+', num: 6 },
+          { idx: 5, isStart: false, isWall: false, isGem: false, op: '-', num: 1 },
+          { idx: 6, isStart: false, isWall: false, isGem: false, op: '+', num: 4 },
+          { idx: 7, isStart: false, isWall: false, isGem: false, op: '+', num: 2 },
+          { idx: 8, isStart: false, isWall: false, isGem: false, op: '+', num: 7 }
+        ];
+        return {
+          config: ROUND_CONFIGS[0],
+          size: 3,
+          startIdx: 0,
+          gemIdx: -1,
+          flipIdx: -1,
+          target: 15,
+          parSteps: 3,
+          solution: [0, 1, 4, 3],
+          tiles: fallbackTiles
+        };
+      }
+
+      // ============================================================
+      // 6. APPLICATION STATE & STORAGE
+      // ============================================================
+      const STORAGE_KEY = 'daotally_state_v3';
+      const dateKey = getUTCDateKey();
+
+      const state = {
+        mode: 'daily', // 'daily' | 'practice' | 'custom'
+        practiceSeedCounter: 1,
+        roundIdx: 0,
+        puzzles: [],
+        results: [null, null, null],
+        path: [],
+        hintTileIdx: null,
+        hintUsedByRound: [false, false, false],
+        showHeatmap: false,
+        isDragging: false,
+        roundStartTs: Date.now(),
+        elapsedSec: 0,
+        pausedElapsedSec: 0,
+        isPaused: false,
+        isTimedOut: false,
+        lastTickSec: -1,
+        timerId: null,
+        demoTimerId: null,
+        isDemoRunning: false,
+        inProgressByRound: [null, null, null], // { path, elapsedSec }
+        streak: 0,
+        bestStreak: 0,
+        lifetimeStars: 0,
+        lastCompletedDate: null,
+        claimedFlair: null,
+        commentPosted: false,
+        restoredSession: false,
+        theme: 'dark'
+      };
+
+      const makerState = {
+        size: 3,
+        tiles: [],
+        startIdx: 0,
+        recordPath: [],
+        editMode: false // false = Record Path, true = Edit Tiles
+      };
+
+      function loadStorage() {
+        try {
+          const parsed = safeParseStorage(localStorage.getItem(STORAGE_KEY));
+          if (!parsed) return;
+          state.streak = safeNonNegInt(parsed.streak, 10000);
+          state.bestStreak = Math.max(state.streak, safeNonNegInt(parsed.bestStreak, 10000));
+          state.lifetimeStars = safeNonNegInt(parsed.lifetimeStars, 1000000);
+          state.lastCompletedDate = typeof parsed.lastCompletedDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.lastCompletedDate)
+            ? parsed.lastCompletedDate
+            : null;
+          state.claimedFlair = typeof parsed.claimedFlair === 'string' && parsed.claimedFlair.length <= 32
+            ? parsed.claimedFlair
+            : null;
+          if (parsed.theme === 'light' || parsed.theme === 'dark') {
+            applyTheme(parsed.theme);
+          }
+          if (parsed.dailyDate === dateKey) {
+            if (Array.isArray(parsed.dailyResults) && parsed.dailyResults.length === 3) {
+              state.results = parsed.dailyResults.map((r, i) => {
+                if (!r || typeof r !== 'object' || !isValidPathForPuzzle(state.puzzles[i], r.path, true)) return null;
+                return {
+                  stars: Math.max(1, Math.min(3, safeNonNegInt(r.stars, 3))),
+                  timeSec: Math.max(0.5, Math.min(300, Number(r.timeSec) || 10)),
+                  gotGem: Boolean(r.gotGem),
+                  path: [...r.path],
+                  usedHint: Boolean(r.usedHint)
+                };
+              });
+            }
+            if (Array.isArray(parsed.inProgressByRound) && parsed.inProgressByRound.length === 3) {
+              state.inProgressByRound = parsed.inProgressByRound.map((p, i) => {
+                if (!p || typeof p !== 'object' || !isValidPathForPuzzle(state.puzzles[i], p.path)) return null;
+                return {
+                  path: [...p.path],
+                  elapsedSec: Math.max(0, Math.min(300, Number(p.elapsedSec) || 0))
+                };
+              });
+            }
+            if (Array.isArray(parsed.hintUsedByRound) && parsed.hintUsedByRound.length === 3) {
+              state.hintUsedByRound = parsed.hintUsedByRound.map(Boolean);
+            }
+            const hasSavedWork = state.results.some(Boolean) || state.inProgressByRound.some(p => p && p.path.length > 1);
+            state.restoredSession = hasSavedWork;
+          }
+        } catch (_) {}
+      }
+
+      function saveStorage() {
+        try {
+          const prev = safeParseStorage(localStorage.getItem(STORAGE_KEY)) || {};
+          const isDaily = state.mode === 'daily';
+          const merged = {
+            ...prev,
+            streak: state.streak,
+            bestStreak: Math.max(state.bestStreak, state.streak),
+            lifetimeStars: state.lifetimeStars,
+            lastCompletedDate: state.lastCompletedDate,
+            claimedFlair: state.claimedFlair,
+            theme: state.theme,
+            dailyDate: dateKey,
+            dailyResults: isDaily ? state.results : (prev.dailyDate === dateKey ? prev.dailyResults : [null, null, null]),
+            inProgressByRound: isDaily ? state.inProgressByRound : (prev.dailyDate === dateKey ? prev.inProgressByRound : [null, null, null]),
+            hintUsedByRound: isDaily ? state.hintUsedByRound : (prev.dailyDate === dateKey ? prev.hintUsedByRound : [false, false, false])
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        } catch (_) {}
+      }
+
+      function persistInProgressRound() {
+        if (state.mode !== 'daily' || state.results[state.roundIdx] || state.isDemoRunning) return;
+        state.inProgressByRound[state.roundIdx] = {
+          path: [...state.path],
+          elapsedSec: state.elapsedSec
+        };
+        saveStorage();
+      }
+
+      // ============================================================
+      // 7. DOM REFERENCES
+      // ============================================================
+      const el = {
+        modeBadge: document.getElementById('modeBadge'),
+        activeFlairPill: document.getElementById('activeFlairPill'),
+        dateSubtitle: document.getElementById('dateSubtitle'),
+        roundTabs: document.getElementById('roundTabs'),
+        streakVal: document.getElementById('streakVal'),
+        btnPause: document.getElementById('btnPause'),
+        pauseIcon: document.getElementById('pauseIcon'),
+        pauseOverlay: document.getElementById('pauseOverlay'),
+        btnResume: document.getElementById('btnResume'),
+        timeoutOverlay: document.getElementById('timeoutOverlay'),
+        timeoutMsg: document.getElementById('timeoutMsg'),
+        btnRetryRound: document.getElementById('btnRetryRound'),
+        btnTimeoutDemo: document.getElementById('btnTimeoutDemo'),
+        timerVal: document.getElementById('timerVal'),
+        currentVal: document.getElementById('currentVal'),
+        targetVal: document.getElementById('targetVal'),
+        stepsVal: document.getElementById('stepsVal'),
+        heatBar: document.getElementById('heatBar'),
+        equationText: document.getElementById('equationText'),
+        deltaBadge: document.getElementById('deltaBadge'),
+        boardContainer: document.getElementById('boardContainer'),
+        gridEl: document.getElementById('gridEl'),
+        pathSvg: document.getElementById('pathSvg'),
+        fxCanvas: document.getElementById('fxCanvas'),
+        heatmapBar: document.getElementById('heatmapBar'),
+        heatmapInsight: document.getElementById('heatmapInsight'),
+        btnToggleHeatmap: document.getElementById('btnToggleHeatmap'),
+        btnUndo: document.getElementById('btnUndo'),
+        btnReset: document.getElementById('btnReset'),
+        btnHint: document.getElementById('btnHint'),
+        btnDemo: document.getElementById('btnDemo'),
+        btnPractice: document.getElementById('btnPractice'),
+        btnCreate: document.getElementById('btnCreate'),
+        btnTheme: document.getElementById('btnTheme'),
+        iconSun: document.getElementById('iconSun'),
+        iconMoon: document.getElementById('iconMoon'),
+        btnMute: document.getElementById('btnMute'),
+        iconSoundOn: document.getElementById('iconSoundOn'),
+        iconSoundOff: document.getElementById('iconSoundOff'),
+        btnHelp: document.getElementById('btnHelp'),
+        btnLeaderboard: document.getElementById('btnLeaderboard'),
+        polarityStatus: document.getElementById('polarityStatus'),
+        btnViewSummary: document.getElementById('btnViewSummary'),
+        roundModal: document.getElementById('roundModal'),
+        roundStarsDisplay: document.getElementById('roundStarsDisplay'),
+        roundCrownBadge: document.getElementById('roundCrownBadge'),
+        flairQuestBar: document.getElementById('flairQuestBar'),
+        flairQuestText: document.getElementById('flairQuestText'),
+        flairQuestStars: document.getElementById('flairQuestStars'),
+        flairQuestFill: document.getElementById('flairQuestFill'),
+        roundModalTitle: document.getElementById('roundModalTitle'),
+        roundModalCheer: document.getElementById('roundModalCheer'),
+        roundModalSub: document.getElementById('roundModalSub'),
+        roundPercentilePill: document.getElementById('roundPercentilePill'),
+        roundModalFormula: document.getElementById('roundModalFormula'),
+        btnInspectHeatmap: document.getElementById('btnInspectHeatmap'),
+        btnNextRound: document.getElementById('btnNextRound'),
+        summaryModal: document.getElementById('summaryModal'),
+        summaryTitle: document.getElementById('summaryTitle'),
+        sumStars: document.getElementById('sumStars'),
+        sumTime: document.getElementById('sumTime'),
+        sumStreak: document.getElementById('sumStreak'),
+        sumPercentile: document.getElementById('sumPercentile'),
+        unlockedFlairName: document.getElementById('unlockedFlairName'),
+        btnClaimFlair: document.getElementById('btnClaimFlair'),
+        commentFlairTag: document.getElementById('commentFlairTag'),
+        commentPostedBadge: document.getElementById('commentPostedBadge'),
+        sharePreview: document.getElementById('sharePreview'),
+        btnCloseSummary: document.getElementById('btnCloseSummary'),
+        btnPostRedditComment: document.getElementById('btnPostRedditComment'),
+        btnShareComment: document.getElementById('btnShareComment'),
+        btnPlayPracticeFromSum: document.getElementById('btnPlayPracticeFromSum'),
+        createModal: document.getElementById('createModal'),
+        btnCloseCreate: document.getElementById('btnCloseCreate'),
+        btnMaker3x3: document.getElementById('btnMaker3x3'),
+        btnMaker4x4: document.getElementById('btnMaker4x4'),
+        btnMakerRoll: document.getElementById('btnMakerRoll'),
+        makerTargetVal: document.getElementById('makerTargetVal'),
+        makerStepsVal: document.getElementById('makerStepsVal'),
+        btnMakerModeToggle: document.getElementById('btnMakerModeToggle'),
+        makerGrid: document.getElementById('makerGrid'),
+        btnMakerPost: document.getElementById('btnMakerPost'),
+        btnMakerPlay: document.getElementById('btnMakerPlay'),
+        helpModal: document.getElementById('helpModal'),
+        btnCloseHelp: document.getElementById('btnCloseHelp'),
+        btnGotIt: document.getElementById('btnGotIt'),
+        leaderboardModal: document.getElementById('leaderboardModal'),
+        leaderboardList: document.getElementById('leaderboardList'),
+        btnCloseLeaderboard: document.getElementById('btnCloseLeaderboard'),
+        toast: document.getElementById('toast')
+      };
+
+      function applyTheme(theme) {
+        state.theme = theme;
+        document.documentElement.setAttribute('data-theme', theme);
+        el.iconSun.classList.toggle('hidden', theme === 'light');
+        el.iconMoon.classList.toggle('hidden', theme === 'dark');
+      }
+
+      // ============================================================
+      // 8. CORE GAME LOGIC
+      // ============================================================
+      function formatTime(sec) {
+        const n = Math.max(0, Number(sec) || 0);
+        if (n < 60 && Math.abs(n - Math.round(n)) > 0.01) {
+          return `${n.toFixed(1)}s`;
+        }
+        const whole = Math.ceil(n);
+        const m = Math.floor(whole / 60);
+        const s = whole % 60;
+        return `${m}:${String(s).padStart(2, '0')}`;
+      }
+
+      function formatExactTime(sec) {
+        return `${Math.max(0.1, Number(sec) || 0.1).toFixed(1)}s`;
+      }
+
+      function getCurrentPuzzle() {
+        return state.puzzles[state.roundIdx];
+      }
+
+      function isFlippedAtStep(puzzle, path, stepIndex) {
+        if (!puzzle || typeof puzzle.flipIdx !== 'number' || puzzle.flipIdx < 0) return false;
+        const flipPos = path.indexOf(puzzle.flipIdx);
+        return flipPos !== -1 && flipPos < stepIndex;
+      }
+
+      function computePathValue(puzzle, path) {
+        if (!path.length) return puzzle.tiles[puzzle.startIdx].num;
+        let v = puzzle.tiles[path[0]].num;
+        for (let i = 1; i < path.length; i++) {
+          v = applyOp(v, puzzle.tiles[path[i]], isFlippedAtStep(puzzle, path, i));
+        }
+        return v;
+      }
+
+      function buildFormulaString(puzzle, path) {
+        if (!path.length) return String(puzzle.tiles[puzzle.startIdx].num);
+        let expr = String(puzzle.tiles[path[0]].num);
+        let hasAddSub = false;
+        for (let i = 1; i < path.length; i++) {
+          const t = puzzle.tiles[path[i]];
+          const op = effectiveOp(t, isFlippedAtStep(puzzle, path, i));
+          if (op === '×' || op === '÷') {
+            if (hasAddSub) {
+              expr = `(${expr}) ${op} ${t.num}`;
+              hasAddSub = false;
+            } else {
+              expr = `${expr} ${op} ${t.num}`;
+            }
+          } else {
+            expr = `${expr} ${op === '-' ? '−' : '+'} ${t.num}`;
+            hasAddSub = true;
+          }
+        }
+        const total = computePathValue(puzzle, path);
+        return `${expr} = ${total}`;
+      }
+
+      function isAdjacent(a, b, size) {
+        const r1 = Math.floor(a / size), c1 = a % size;
+        const r2 = Math.floor(b / size), c2 = b % size;
+        return Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1;
+      }
+
+      function triggerTileFX(tileIdx, text, isSpecial) {
+        const tileEl = el.gridEl.querySelector(`[data-idx="${tileIdx}"]`);
+        if (!tileEl) return;
+        const pop = document.createElement('span');
+        pop.className = 'float-pop';
+        pop.textContent = text;
+        tileEl.appendChild(pop);
+        setTimeout(() => { if (pop.parentNode) pop.parentNode.removeChild(pop); }, 540);
+
+        const cRect = el.boardContainer.getBoundingClientRect();
+        const tRect = tileEl.getBoundingClientRect();
+        const cx = tRect.left - cRect.left + tRect.width / 2;
+        const cy = tRect.top - cRect.top + tRect.height / 2;
+        ParticleFX.burst(cx, cy, isSpecial ? '#FCD34D' : '#38BDF8', isSpecial ? 16 : 9);
+      }
+
+      function getRoundLimitSec() {
+        const p = getCurrentPuzzle();
+        return (p && p.config && p.config.timeLimitSec) ? p.config.timeLimitSec : 30;
+      }
+
+      function updateCountdownDisplay() {
+        const limit = getRoundLimitSec();
+        const remaining = Math.max(0, limit - state.elapsedSec);
+        const remWhole = Math.ceil(remaining);
+        el.timerVal.textContent = `${remWhole}s`;
+        const urgent = !state.results[state.roundIdx] && !state.isPaused && !state.isTimedOut && remWhole <= 5 && remWhole > 0;
+        el.btnPause.classList.toggle('timer-urgent', urgent);
+        if (urgent && remWhole !== state.lastTickSec) {
+          state.lastTickSec = remWhole;
+          AudioEngine.playTick();
+        }
+      }
+
+      function handleTimeout() {
+        if (state.timerId) clearInterval(state.timerId);
+        state.isTimedOut = true;
+        state.isPaused = false;
+        el.btnPause.classList.remove('timer-urgent');
+        el.timerVal.textContent = '0s';
+        const limit = getRoundLimitSec();
+        el.timeoutMsg.textContent = `${getCurrentPuzzle().config.label} limit is ${limit}s. Retry to beat the clock and rank #1!`;
+        el.timeoutOverlay.classList.remove('hidden');
+        el.timeoutOverlay.classList.add('flex');
+        AudioEngine.playUndo();
+      }
+
+      function startTimer(initialSec) {
+        if (state.timerId) clearInterval(state.timerId);
+        const limit = getRoundLimitSec();
+        state.pausedElapsedSec = Math.min(limit - 1, Math.max(0, Number(initialSec) || 0));
+        state.elapsedSec = state.pausedElapsedSec;
+        state.isPaused = false;
+        state.isTimedOut = false;
+        state.lastTickSec = -1;
+        state.roundStartTs = Date.now();
+        el.pauseIcon.textContent = '⏸';
+        el.pauseOverlay.classList.add('hidden');
+        el.pauseOverlay.classList.remove('flex');
+        el.timeoutOverlay.classList.add('hidden');
+        el.timeoutOverlay.classList.remove('flex');
+        updateCountdownDisplay();
+
+        state.timerId = setInterval(() => {
+          if (state.results[state.roundIdx] || state.isPaused || state.isTimedOut || state.isDemoRunning) return;
+          state.elapsedSec = state.pausedElapsedSec + (Date.now() - state.roundStartTs) / 1000;
+          if (state.elapsedSec >= limit) {
+            state.elapsedSec = limit;
+            handleTimeout();
+            return;
+          }
+          updateCountdownDisplay();
+        }, 100);
+      }
+
+      function pauseGame(silent) {
+        if (state.isDemoRunning) stopDemo();
+        if (state.results[state.roundIdx] || state.isPaused || state.isTimedOut) return;
+        state.isPaused = true;
+        state.pausedElapsedSec = state.elapsedSec;
+        if (state.timerId) clearInterval(state.timerId);
+        el.btnPause.classList.remove('timer-urgent');
+        persistInProgressRound();
+        el.pauseIcon.textContent = '▶';
+        el.pauseOverlay.classList.remove('hidden');
+        el.pauseOverlay.classList.add('flex');
+        if (!silent) showToast('Progress saved — resume anytime!');
+      }
+
+      function resumeGame() {
+        if (!state.isPaused) return;
+        startTimer(state.pausedElapsedSec);
+      }
+
+      function stopDemo() {
+        if (state.demoTimerId) {
+          clearInterval(state.demoTimerId);
+          state.demoTimerId = null;
+        }
+        state.isDemoRunning = false;
+        if (el.btnDemo) el.btnDemo.textContent = '▶ Demo';
+      }
+
+      function runAutoDemo() {
+        if (state.isDemoRunning) {
+          stopDemo();
+          renderAll();
+          return;
+        }
+        const puzzle = getCurrentPuzzle();
+        const prevSavedResult = state.results[state.roundIdx];
+        state.showHeatmap = false;
+        state.path = [puzzle.startIdx];
+        state.hintTileIdx = null;
+        state.isDemoRunning = true;
+        el.btnDemo.textContent = '⏹ Stop';
+        closeAllModals();
+        startTimer();
+        renderAll();
+        showToast('Watching Auto-Demo solve this round...');
+
+        let step = 1;
+        state.demoTimerId = setInterval(() => {
+          if (!state.isDemoRunning || step >= puzzle.solution.length) {
+            stopDemo();
+            return;
+          }
+          const nextIdx = puzzle.solution[step];
+          const tile = puzzle.tiles[nextIdx];
+          state.path.push(nextIdx);
+          const isSpecial = tile.op === '×' || tile.isGem || tile.isFlip;
+          AudioEngine.playStep(step, isSpecial);
+          renderAll();
+          if (tile.isFlip) showToast('☯ Dao Flip! All remaining + and − tiles inverted!');
+          const demoPop = tile.isFlip ? '☯ FLIP!' : tile.isGem ? `💎=${computePathValue(puzzle, state.path)}` : `=${computePathValue(puzzle, state.path)}`;
+          triggerTileFX(nextIdx, demoPop, isSpecial);
+          step++;
+          if (step >= puzzle.solution.length) {
+            stopDemo();
+            AudioEngine.playWin();
+            if (prevSavedResult) {
+              state.results[state.roundIdx] = prevSavedResult;
+              showToast('Optimal route shown — your saved score is intact!');
+            } else {
+              showToast('Demo complete (unscored) — hit Reset to solve it yourself!');
+            }
+          }
+        }, 620);
+      }
+
+      function initMode(mode, customPuzzle) {
+        stopDemo();
+        state.mode = mode;
+        state.showHeatmap = false;
+        state.commentPosted = false;
+
+        if (mode === 'daily') {
+          state.puzzles = ROUND_CONFIGS.map(cfg => generatePuzzle(cfg, `daotally-${dateKey}-r${cfg.id}`));
+          state.results = [null, null, null];
+          state.inProgressByRound = [null, null, null];
+          state.hintUsedByRound = [false, false, false];
+          state.restoredSession = false;
+          loadStorage();
+          const firstOpen = state.results.findIndex(r => !r);
+          state.roundIdx = firstOpen === -1 ? 2 : firstOpen;
+          if (state.restoredSession) {
+            setTimeout(() => showToast('👋 Welcome back! Resumed your saved score & trail.'), 350);
+          }
+          el.modeBadge.textContent = 'Daily';
+          el.modeBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#FF4500]/20 text-[#FF6A33] border border-[#FF4500]/30';
+          const weekdayTwists = ['☯ Polarity Shift', '⚡ Sharp Start', '💎 Gem Hunter', '☯ Yin-Yang Flow', '🔥 Par Sprint', '👑 Master Grid', '☯ Dao Balance'];
+          const twistName = weekdayTwists[new Date().getUTCDay()];
+          el.dateSubtitle.textContent = `#${dateKey} · ${twistName}`;
+          el.btnPractice.textContent = '🎲 Practice';
+        } else if (mode === 'custom' && customPuzzle) {
+          state.puzzles = [customPuzzle];
+          state.results = [null];
+          state.hintUsedByRound = [false];
+          state.roundIdx = 0;
+          el.modeBadge.textContent = 'Custom';
+          el.modeBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400 border border-purple-500/30';
+          el.dateSubtitle.textContent = 'Community Maker Challenge';
+          el.btnPractice.textContent = '📅 Daily';
+        } else {
+          state.practiceSeedCounter++;
+          const seedBase = `practice-${Date.now()}-${state.practiceSeedCounter}`;
+          state.puzzles = ROUND_CONFIGS.map(cfg => generatePuzzle(cfg, `${seedBase}-r${cfg.id}`));
+          state.results = [null, null, null];
+          state.hintUsedByRound = [false, false, false];
+          state.roundIdx = 0;
+          el.modeBadge.textContent = 'Practice';
+          el.modeBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 border border-sky-500/30';
+          el.dateSubtitle.textContent = 'Endless Random Seed';
+          el.btnPractice.textContent = '📅 Daily';
+        }
+        loadRound(state.roundIdx);
+      }
+
+      function loadRound(idx) {
+        stopDemo();
+        state.roundIdx = idx;
+        state.showHeatmap = false;
+        const puzzle = getCurrentPuzzle();
+        const saved = state.results[idx];
+        state.hintTileIdx = null;
+        state.isDragging = false;
+
+        if (saved) {
+          state.path = [...saved.path];
+          state.isPaused = false;
+          state.isTimedOut = false;
+          if (state.timerId) clearInterval(state.timerId);
+          el.btnPause.classList.remove('timer-urgent');
+          el.pauseIcon.textContent = '✓';
+          el.timerVal.textContent = formatExactTime(saved.timeSec);
+          el.pauseOverlay.classList.add('hidden');
+          el.pauseOverlay.classList.remove('flex');
+          el.timeoutOverlay.classList.add('hidden');
+          el.timeoutOverlay.classList.remove('flex');
+        } else {
+          const inProg = state.mode === 'daily' ? state.inProgressByRound[idx] : null;
+          if (inProg && Array.isArray(inProg.path) && inProg.path.length >= 1 && inProg.path[0] === puzzle.startIdx) {
+            state.path = [...inProg.path];
+            startTimer(inProg.elapsedSec || 0);
+          } else {
+            state.path = [puzzle.startIdx];
+            startTimer(0);
+          }
+        }
+        renderAll();
+      }
+
+      function handleTileInteract(tileIdx, isDragMove) {
+        if (state.isDemoRunning) stopDemo();
+        const puzzle = getCurrentPuzzle();
+        if (state.results[state.roundIdx] || state.isPaused || state.isTimedOut) return;
+        const tile = puzzle.tiles[tileIdx];
+        if (!tile || tile.isWall) return;
+
+        const posInPath = state.path.indexOf(tileIdx);
+        const tip = state.path[state.path.length - 1];
+
+        if (posInPath === state.path.length - 2) {
+          state.path.pop();
+          state.hintTileIdx = null;
+          AudioEngine.playUndo();
+          renderAll();
+          return;
+        }
+
+        if (!isDragMove && posInPath >= 0 && posInPath < state.path.length - 1) {
+          state.path = state.path.slice(0, posInPath + 1);
+          state.hintTileIdx = null;
+          AudioEngine.playUndo();
+          renderAll();
+          return;
+        }
+
+        if (posInPath === -1 && isAdjacent(tip, tileIdx, puzzle.size)) {
+          if (tile.op === '÷' && computePathValue(puzzle, state.path) % tile.num !== 0) {
+            el.boardContainer.classList.remove('animate-shake');
+            void el.boardContainer.offsetWidth;
+            el.boardContainer.classList.add('animate-shake');
+            showToast('÷2 needs an even number!');
+            return;
+          }
+          state.path.push(tileIdx);
+          state.hintTileIdx = null;
+          const isSpecial = tile.op === '×' || tile.isGem || tile.isFlip;
+          AudioEngine.playStep(state.path.length - 1, isSpecial);
+          renderAll();
+          if (tile.isFlip) showToast('☯ Dao Flip! All remaining + and − tiles inverted!');
+          const popLabel = tile.isFlip ? '☯ FLIP!' : tile.isGem ? `💎=${computePathValue(puzzle, state.path)}` : `=${computePathValue(puzzle, state.path)}`;
+          triggerTileFX(tileIdx, popLabel, isSpecial);
+          persistInProgressRound();
+          checkWinCondition();
+          return;
+        }
+
+        if (!isDragMove && posInPath === -1) {
+          el.boardContainer.classList.remove('animate-shake');
+          void el.boardContainer.offsetWidth;
+          el.boardContainer.classList.add('animate-shake');
+        }
+      }
+
+      function checkWinCondition() {
+        const puzzle = getCurrentPuzzle();
+        const steps = state.path.length - 1;
+        if (steps < 2) return;
+        const val = computePathValue(puzzle, state.path);
+        if (val !== puzzle.target) return;
+
+        if (state.timerId) clearInterval(state.timerId);
+        const timeSec = Math.round(Math.max(0.5, state.elapsedSec || ((Date.now() - state.roundStartTs) / 1000)) * 10) / 10;
+        let stars = 3;
+        if (steps > puzzle.parSteps + 1) stars = 1;
+        else if (steps > puzzle.parSteps) stars = 2;
+        const usedHint = Boolean(state.hintUsedByRound[state.roundIdx]);
+        if (usedHint && stars > 2) stars = 2;
+
+        const gotGem = puzzle.gemIdx >= 0 && state.path.includes(puzzle.gemIdx);
+
+        state.results[state.roundIdx] = {
+          stars,
+          timeSec,
+          gotGem,
+          path: [...state.path],
+          usedHint: usedHint
+        };
+
+        const allDone = state.results.every(Boolean);
+        if (state.mode === 'daily') {
+          state.inProgressByRound[state.roundIdx] = null;
+          state.lifetimeStars = (state.lifetimeStars || 0) + stars;
+          if (allDone && state.lastCompletedDate !== dateKey) {
+            state.streak = (state.streak || 0) + 1;
+            state.bestStreak = Math.max(state.bestStreak || 0, state.streak);
+            state.lastCompletedDate = dateKey;
+          }
+          saveStorage();
+        }
+
+        AudioEngine.playWin(allDone || (stars === 3 && gotGem));
+        if (typeof confetti === 'function') {
+          confetti({
+            particleCount: allDone ? 100 : 55,
+            spread: 72,
+            origin: { y: 0.6 },
+            colors: ['#FF4500', '#10B981', '#38BDF8', '#F59E0B', '#A78BFA']
+          });
+          if (allDone || stars === 3) {
+            setTimeout(() => {
+              confetti({ particleCount: 40, angle: 60, spread: 55, origin: { x: 0.05, y: 0.65 }, colors: ['#FF4500', '#F59E0B', '#10B981'] });
+              confetti({ particleCount: 40, angle: 120, spread: 55, origin: { x: 0.95, y: 0.65 }, colors: ['#38BDF8', '#A78BFA', '#10B981'] });
+            }, 220);
+          }
+        }
+
+        renderAll();
+
+        let titleText = `${puzzle.config.label} Clear!`;
+        let cheerText = 'You cracked the path — keep the momentum rolling!';
+        if (stars === 3 && gotGem) {
+          titleText = '👑 Legendary Dao Master!';
+          cheerText = 'Flawless Par + Diamond Gem! Reddit top-tier mastery.';
+        } else if (stars === 3 && timeSec <= 15) {
+          titleText = '⚡ Lightning Genius!';
+          cheerText = 'Blazing speed and exact Par — unstoppable!';
+        } else if (stars === 3) {
+          titleText = '🔥 Perfect Balance!';
+          cheerText = 'Spot-on Par route! Your intuition is dialed in.';
+        } else if (stars === 2) {
+          titleText = '🌟 Sharp Solve!';
+          cheerText = 'Clean win! Ready to crush the next round?';
+        } else {
+          titleText = '👏 Target Crushed!';
+          cheerText = 'Nice persistence — every solve sharpens your flow!';
+        }
+
+        const roundPct = timeSec <= 12 ? 93 : timeSec <= 25 ? 81 : timeSec <= 40 ? 67 : 52;
+        el.roundStarsDisplay.textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+        el.roundCrownBadge.classList.toggle('hidden', !gotGem);
+        el.roundModalTitle.textContent = titleText;
+        el.roundModalCheer.textContent = cheerText;
+        el.roundModalSub.textContent = `Solved in ${formatExactTime(timeSec)} / ${getRoundLimitSec()}s limit · ${steps} steps (Par ${puzzle.parSteps})`;
+        el.roundPercentilePill.textContent = `⚡ Faster than ${roundPct}% of r/DaoTally players`;
+        el.roundModalFormula.textContent = buildFormulaString(puzzle, state.path);
+
+        const nextOpen = state.results.findIndex(r => !r);
+        if (state.mode === 'custom') {
+          el.btnNextRound.textContent = 'Back to Daily →';
+        } else {
+          el.btnNextRound.textContent = allDone ? 'See Daily Result Card →' : `Next: ${state.puzzles[nextOpen].config.label} →`;
+        }
+        openModal(el.roundModal);
+      }
+
+      function giveHint() {
+        if (state.isDemoRunning) stopDemo();
+        const puzzle = getCurrentPuzzle();
+        if (state.results[state.roundIdx] || state.isPaused || state.isTimedOut) return;
+
+        let matchLen = 0;
+        while (matchLen < state.path.length && matchLen < puzzle.solution.length && state.path[matchLen] === puzzle.solution[matchLen]) {
+          matchLen++;
+        }
+        if (matchLen < state.path.length) {
+          state.path = state.path.slice(0, Math.max(1, matchLen));
+        }
+
+        const nextSolutionIdx = puzzle.solution[state.path.length];
+        if (typeof nextSolutionIdx === 'number') {
+          state.hintTileIdx = nextSolutionIdx;
+          state.hintUsedByRound[state.roundIdx] = true;
+          showToast('Hint: Follow the pulsing amber tile!');
+          renderAll();
+        }
+      }
+
+      // ============================================================
+      // 9. RENDERING
+      // ============================================================
+      function renderAll() {
+        const puzzle = getCurrentPuzzle();
+        const isWon = Boolean(state.results[state.roundIdx]);
+        const currentVal = computePathValue(puzzle, state.path);
+        const steps = state.path.length - 1;
+        const diff = puzzle.target - currentVal;
+
+        if (state.claimedFlair) {
+          el.activeFlairPill.textContent = state.claimedFlair;
+          el.activeFlairPill.classList.remove('hidden');
+        } else {
+          el.activeFlairPill.classList.add('hidden');
+        }
+
+        el.streakVal.textContent = String(state.streak);
+
+        // Round Tabs
+        el.roundTabs.innerHTML = '';
+        state.puzzles.forEach((p, i) => {
+          const res = state.results[i];
+          const active = i === state.roundIdx;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = [
+            'flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold transition border flex items-center justify-center gap-1',
+            active
+              ? 'bg-[#FF4500]/20 border-[#FF4500] text-[var(--text-primary)]'
+              : res
+                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/25'
+                : 'btn-surface text-muted'
+          ].join(' ');
+          const crown = res && res.gotGem ? '💎' : '';
+          btn.innerHTML = `<span>${p.config.label}</span>${res ? `<span class="text-[10px]">${'★'.repeat(res.stars)}${crown}</span>` : ''}`;
+          btn.addEventListener('click', () => loadRound(i));
+          el.roundTabs.appendChild(btn);
+        });
+
+        // Daily Flair Motivation Progress
+        const isMulti = state.mode !== 'custom';
+        el.flairQuestBar.classList.toggle('hidden', !isMulti);
+        if (isMulti) {
+          const earnedStars = state.results.reduce((s, r) => s + (r ? r.stars : 0), 0);
+          const doneCount = state.results.filter(Boolean).length;
+          const remaining = state.results.length - doneCount;
+          el.flairQuestStars.textContent = `${earnedStars} / 9 ⭐`;
+          el.flairQuestFill.style.width = `${Math.max(4, Math.round((earnedStars / 9) * 100))}%`;
+          if (remaining === 0) {
+            el.flairQuestText.textContent = '🏆 All 3 cleared! Claim your Reddit Flair & brag card';
+            el.flairQuestText.className = 'text-emerald-400';
+          } else if (remaining === 1) {
+            el.flairQuestText.textContent = '🔥 Final round! 1 more win unlocks your Reddit Flair';
+            el.flairQuestText.className = 'text-orange-400';
+          } else {
+            el.flairQuestText.textContent = `✨ ${remaining} rounds left to unlock today's Reddit Flair`;
+            el.flairQuestText.className = 'text-amber-400';
+          }
+        }
+
+        // HUD
+        const absDiff = Math.abs(diff);
+        const superHot = !isWon && steps >= 1 && absDiff <= 3;
+        el.currentVal.textContent = String(currentVal);
+        el.currentVal.className = `text-2xl font-black tabular-nums leading-tight mt-0.5 ${isWon ? 'text-emerald-400' : 'text-sky-400'}`;
+        el.targetVal.textContent = String(puzzle.target);
+        el.targetVal.className = `text-3xl font-black tabular-nums leading-tight ${superHot ? 'target-hot' : ''}`;
+        el.stepsVal.textContent = `${steps} / ${puzzle.parSteps}`;
+
+        // Heat Meter calculation
+        const closeness = isWon ? 100 : Math.max(8, Math.min(96, Math.round((1 - absDiff / Math.max(puzzle.target, 15)) * 100)));
+        el.heatBar.style.width = `${closeness}%`;
+        el.heatBar.style.background = isWon
+          ? '#10B981'
+          : absDiff <= 4
+            ? '#FF4500'
+            : absDiff <= 10
+              ? '#F59E0B'
+              : '#38BDF8';
+
+        // Equation & Delta
+        el.equationText.textContent = buildFormulaString(puzzle, state.path);
+        if (isWon) {
+          el.deltaBadge.textContent = state.results[state.roundIdx].gotGem ? '👑 Exact + 💎' : '🎉 Exact Hit!';
+          el.deltaBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shrink-0';
+        } else {
+          const dir = superHot
+            ? (diff > 0 ? `🔥 So close! +${absDiff}` : `🔥 So close! −${absDiff}`)
+            : (diff > 0 ? `+${absDiff} needed` : `−${absDiff} over`);
+          const hot = absDiff <= 5;
+          el.deltaBadge.textContent = dir;
+          el.deltaBadge.className = `text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 tabular-nums ${
+            superHot
+              ? 'bg-[#FF4500]/25 text-[#FF7A45] border border-[#FF4500]/50'
+              : hot
+                ? 'bg-amber-500/20 text-amber-400 border border-amber-500/35'
+                : 'bg-slate-500/20 text-muted'
+          }`;
+        }
+
+        // Heatmap bar visibility
+        el.heatmapBar.classList.toggle('hidden', !isWon);
+        const heatData = isWon ? DevvitBridge.getTileHeatmap(puzzle) : null;
+        if (isWon) {
+          const nonStart = state.path.slice(1);
+          const avgPopularity = nonStart.length
+            ? Math.round(nonStart.reduce((a, idx) => a + heatData[idx], 0) / nonStart.length)
+            : 70;
+          el.heatmapInsight.textContent = avgPopularity < 55
+            ? `✨ Rare route! Only ~${avgPopularity}% used your path`
+            : `🔥 Popular trail · ${avgPopularity}% of r/DaoTally walked here`;
+          el.btnToggleHeatmap.textContent = state.showHeatmap ? 'Heatmap: ON' : 'Heatmap: OFF';
+        }
+
+        el.btnUndo.disabled = isWon || state.path.length <= 1;
+        el.btnReset.disabled = isWon || state.path.length <= 1;
+        el.btnHint.disabled = isWon;
+
+        const allDone = state.mode !== 'custom' && state.results.every(Boolean);
+        el.btnViewSummary.classList.toggle('hidden', !allDone);
+
+        // Render Grid
+        const tip = state.path[state.path.length - 1];
+        const validNeighbors = new Set(isWon ? [] : neighborsOf(tip, puzzle.size).filter(n => !state.path.includes(n) && !puzzle.tiles[n].isWall));
+
+        el.gridEl.style.gridTemplateColumns = `repeat(${puzzle.size}, minmax(0, 1fr))`;
+        el.gridEl.innerHTML = '';
+
+        const boardFlipped = typeof puzzle.flipIdx === 'number' && puzzle.flipIdx >= 0 && state.path.includes(puzzle.flipIdx);
+        if (el.polarityStatus) {
+          el.polarityStatus.textContent = puzzle.flipIdx >= 0
+            ? (boardFlipped ? '☯ FLIPPED (+↔−)' : '☯ Flip Ready')
+            : '✨ Warm-up';
+          el.polarityStatus.className = boardFlipped ? 'text-violet-300 font-black' : 'text-violet-400 font-bold';
+        }
+
+        puzzle.tiles.forEach((tile) => {
+          const posInPath = state.path.indexOf(tile.idx);
+          const isSelected = posInPath !== -1;
+          const isTip = tile.idx === tip;
+          const isNeighbor = validNeighbors.has(tile.idx);
+          const isHint = tile.idx === state.hintTileIdx;
+          const tileFlipped = isSelected ? isFlippedAtStep(puzzle, state.path, posInPath) : boardFlipped;
+          const effOp = effectiveOp(tile, tileFlipped);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.idx = String(tile.idx);
+          btn.disabled = tile.isWall;
+
+          let stateClass = effOp === '-' ? 'tile-op-sub' : effOp === '×' ? 'tile-op-mul' : effOp === '÷' ? 'tile-op-div' : 'tile-op-add';
+          if (tile.isWall) stateClass = 'tile-wall';
+          else if (isWon && isSelected) stateClass = 'tile-won';
+          else if (tile.isStart) stateClass = 'tile-start';
+          else if (tile.isFlip && !isSelected) stateClass = 'tile-flip';
+          else if (isSelected) stateClass = `tile-selected ${isTip ? 'tile-tip' : ''}`;
+          else if (isNeighbor) stateClass += ' tile-neighbor';
+
+          if (!isSelected && boardFlipped && (tile.op === '+' || tile.op === '-')) {
+            stateClass += ' tile-flipped-state';
+          }
+          if (isHint && !isSelected) stateClass += ' tile-hint';
+
+          const fontSize = puzzle.size === 3 ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl';
+          btn.className = `tile-btn rounded-xl border-2 flex flex-col items-center justify-center font-black select-none ${fontSize} ${stateClass}`;
+
+          const topLeftBadge = tile.isFlip
+            ? '<span class="absolute top-1 left-1.5 text-[11px] leading-none" title="Dao Flip: Inverts remaining + and −">☯</span>'
+            : tile.isGem
+              ? '<span class="absolute top-1 left-1.5 text-[11px] leading-none" title="Bonus Gem">💎</span>'
+              : '';
+          const topRightBadge = tile.isStart
+            ? '<span class="text-[9px] uppercase tracking-wider font-extrabold text-orange-100/90 leading-none mb-0.5">Start</span>'
+            : (isSelected ? `<span class="absolute top-1 right-1.5 text-[10px] font-bold text-white/85">${posInPath}</span>` : '');
+
+          const heatBadge = (state.showHeatmap && heatData && !tile.isWall)
+            ? `<span class="absolute bottom-1 px-1.5 py-0.5 rounded bg-black/65 text-[9px] font-extrabold text-orange-300 leading-none">${heatData[tile.idx]}%</span>`
+            : '';
+
+          if (state.showHeatmap && heatData && !tile.isWall && !isSelected) {
+            const alpha = Math.min(0.45, heatData[tile.idx] / 180);
+            btn.style.boxShadow = `inset 0 0 0 99px rgba(255, 69, 0, ${alpha.toFixed(2)})`;
+          }
+
+          btn.innerHTML = `${topLeftBadge}${topRightBadge}<span>${formatTile(tile, tileFlipped)}</span>${heatBadge}`;
+
+          btn.addEventListener('pointerdown', (e) => {
+            if (tile.isWall || isWon) return;
+            e.preventDefault();
+            state.isDragging = true;
+            handleTileInteract(tile.idx, false);
+          });
+
+          el.gridEl.appendChild(btn);
+        });
+
+        requestAnimationFrame(drawPathLines);
+      }
+
+      function drawPathLines() {
+        const svg = el.pathSvg;
+        svg.innerHTML = '';
+        if (state.path.length < 2) return;
+
+        const containerRect = el.boardContainer.getBoundingClientRect();
+        const isWon = Boolean(state.results[state.roundIdx]);
+        const points = [];
+
+        for (const idx of state.path) {
+          const tileEl = el.gridEl.querySelector(`[data-idx="${idx}"]`);
+          if (!tileEl) continue;
+          const r = tileEl.getBoundingClientRect();
+          points.push(`${(r.left - containerRect.left + r.width / 2).toFixed(1)},${(r.top - containerRect.top + r.height / 2).toFixed(1)}`);
+        }
+        if (points.length < 2) return;
+
+        const ns = 'http://www.w3.org/2000/svg';
+        const glow = document.createElementNS(ns, 'polyline');
+        glow.setAttribute('points', points.join(' '));
+        glow.setAttribute('fill', 'none');
+        glow.setAttribute('stroke', isWon ? 'rgba(16, 185, 129, 0.5)' : 'rgba(56, 189, 248, 0.45)');
+        glow.setAttribute('stroke-width', '14');
+        glow.setAttribute('stroke-linecap', 'round');
+        glow.setAttribute('stroke-linejoin', 'round');
+
+        const line = document.createElementNS(ns, 'polyline');
+        line.setAttribute('points', points.join(' '));
+        line.setAttribute('fill', 'none');
+        line.setAttribute('stroke', isWon ? '#6EE7B7' : '#7DD3FC');
+        line.setAttribute('stroke-width', '5');
+        line.setAttribute('stroke-linecap', 'round');
+        line.setAttribute('stroke-linejoin', 'round');
+
+        svg.appendChild(glow);
+        svg.appendChild(line);
+      }
+
+      // ============================================================
+      // 10. COMMUNITY MAKER MODE (Create & Post Custom Puzzle)
+      // ============================================================
+      const MAKER_CYCLE = [
+        { op: '+', num: 3 }, { op: '+', num: 5 }, { op: '+', num: 7 },
+        { op: '-', num: 2 }, { op: '-', num: 4 },
+        { op: '×', num: 2 }, { op: '×', num: 3 },
+        { op: 'wall', num: 0, isWall: true }
+      ];
+
+      function initMaker(size) {
+        makerState.size = size;
+        makerState.editMode = false;
+        const sample = generatePuzzle({ id: 1, label: 'Custom', size, parSteps: size === 3 ? 3 : 4, allowMul: true, walls: 0, hasGem: true }, `maker-${Date.now()}-${Math.random()}`);
+        makerState.tiles = sample.tiles.map(t => ({ ...t }));
+        makerState.startIdx = sample.startIdx;
+        makerState.recordPath = [sample.startIdx];
+        renderMaker();
+      }
+
+      function renderMaker() {
+        const { size, tiles, recordPath, editMode } = makerState;
+        el.btnMaker3x3.className = size === 3
+          ? 'px-2.5 py-1 rounded-lg text-xs font-bold border bg-[#FF4500]/20 border-[#FF4500] text-[var(--text-primary)]'
+          : 'btn-surface px-2.5 py-1 rounded-lg text-xs font-bold border';
+        el.btnMaker4x4.className = size === 4
+          ? 'px-2.5 py-1 rounded-lg text-xs font-bold border bg-[#FF4500]/20 border-[#FF4500] text-[var(--text-primary)]'
+          : 'btn-surface px-2.5 py-1 rounded-lg text-xs font-bold border';
+        el.btnMakerModeToggle.textContent = editMode ? 'Mode: Edit Tiles' : 'Mode: Record Path';
+
+        const steps = recordPath.length - 1;
+        const val = computePathValue({ tiles, startIdx: makerState.startIdx }, recordPath);
+        const valid = steps >= 2 && val > 0 && val <= 199;
+        el.makerTargetVal.textContent = steps >= 1 ? String(val) : '—';
+        el.makerStepsVal.textContent = String(steps);
+        el.btnMakerPost.disabled = !valid;
+        el.btnMakerPlay.disabled = !valid;
+
+        el.makerGrid.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+        el.makerGrid.innerHTML = '';
+
+        tiles.forEach((tile) => {
+          const pos = recordPath.indexOf(tile.idx);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          let cls = tile.op === '-' ? 'tile-op-sub' : tile.op === '×' ? 'tile-op-mul' : 'tile-op-add';
+          if (tile.isWall) cls = 'tile-wall';
+          else if (tile.isStart) cls = 'tile-start';
+          else if (pos !== -1) cls = 'tile-selected';
+
+          btn.className = `tile-btn rounded-lg border-2 flex flex-col items-center justify-center font-black text-base ${cls}`;
+          btn.innerHTML = `${tile.isStart ? '<span class="text-[8px] uppercase leading-none">Start</span>' : (pos > 0 ? `<span class="absolute top-0.5 right-1 text-[9px]">${pos}</span>` : '')}<span>${formatTile(tile)}</span>`;
+
+          btn.addEventListener('click', () => {
+            if (editMode) {
+              if (tile.isStart) {
+                tile.num = tile.num >= 9 ? 2 : tile.num + 1;
+              } else {
+                const curIdx = MAKER_CYCLE.findIndex(c => (c.isWall && tile.isWall) || (!c.isWall && !tile.isWall && c.op === tile.op && c.num === tile.num));
+                const next = MAKER_CYCLE[(curIdx + 1) % MAKER_CYCLE.length];
+                tile.isWall = Boolean(next.isWall);
+                tile.op = next.op;
+                tile.num = next.num;
+              }
+              makerState.recordPath = [makerState.startIdx];
+              renderMaker();
+            } else {
+              if (tile.isWall) return;
+              const tip = recordPath[recordPath.length - 1];
+              if (pos === recordPath.length - 2) {
+                recordPath.pop();
+              } else if (pos >= 0 && pos < recordPath.length - 1) {
+                makerState.recordPath = recordPath.slice(0, pos + 1);
+              } else if (pos === -1 && isAdjacent(tip, tile.idx, size)) {
+                recordPath.push(tile.idx);
+              }
+              renderMaker();
+            }
+          });
+          el.makerGrid.appendChild(btn);
+        });
+      }
+
+      function buildCustomPuzzleFromMaker() {
+        const { size, tiles, startIdx, recordPath } = makerState;
+        const target = computePathValue({ tiles, startIdx }, recordPath);
+        const cloned = tiles.map(t => ({ ...t, isGem: false }));
+        let gemIdx = -1;
+        if (recordPath.length >= 3) {
+          gemIdx = recordPath[Math.floor(recordPath.length / 2)];
+          cloned[gemIdx].isGem = true;
+        }
+        return {
+          config: { id: 0, label: 'Custom', size, parSteps: recordPath.length - 1, timeLimitSec: size === 3 ? 20 : 35, allowMul: true, walls: 0, hasGem: gemIdx >= 0 },
+          size,
+          startIdx,
+          gemIdx,
+          flipIdx: -1,
+          target,
+          parSteps: recordPath.length - 1,
+          solution: [...recordPath],
+          tiles: cloned
+        };
+      }
+
+      // ============================================================
+      // 11. SUMMARY CARD, EMOJI GRID & LEADERBOARD
+      // ============================================================
+      function buildEmojiGrid(puzzle, path) {
+        const set = new Set(path);
+        const rows = [];
+        for (let r = 0; r < puzzle.size; r++) {
+          let row = '';
+          for (let c = 0; c < puzzle.size; c++) {
+            const idx = r * puzzle.size + c;
+            if (idx === puzzle.startIdx) row += '🟧';
+            else if (puzzle.tiles[idx].isWall) row += '⬛';
+            else if (idx === puzzle.flipIdx && set.has(idx)) row += '☯️';
+            else if (idx === puzzle.gemIdx && set.has(idx)) row += '💎';
+            else if (set.has(idx)) row += '🟩';
+            else row += '⬜';
+          }
+          rows.push(row);
+        }
+        return rows.join('\n');
+      }
+
+      function buildShareText() {
+        const totalStars = state.results.reduce((s, r) => s + (r ? r.stars : 0), 0);
+        const totalTime = state.results.reduce((s, r) => s + (r ? r.timeSec : 0), 0);
+        const gems = state.results.filter(r => r && r.gotGem).length;
+        const gemTag = gems > 0 ? ` · 💎×${gems}` : '';
+        const header = state.mode === 'daily'
+          ? `DaoTally #${dateKey} · ${totalStars}/9 ⭐${gemTag} · ⏱ ${formatExactTime(totalTime)} · 🔥 ${state.streak}`
+          : `DaoTally Practice · ${totalStars}/9 ⭐${gemTag} · ⏱ ${formatExactTime(totalTime)}`;
+
+        const lines = [header, ''];
+        state.puzzles.forEach((p, i) => {
+          const r = state.results[i];
+          if (!r) return;
+          lines.push(`${p.config.label} (${'⭐'.repeat(r.stars)}${r.gotGem ? ' 👑' : ''})`);
+          lines.push(buildEmojiGrid(p, r.path));
+          lines.push('');
+        });
+        lines.push('Play on r/DaoTally');
+        return lines.join('\n').trim();
+      }
+
+      async function openSummaryModal() {
+        const totalStars = state.results.reduce((s, r) => s + (r ? r.stars : 0), 0);
+        const totalTime = state.results.reduce((s, r) => s + (r ? r.timeSec : 0), 0);
+        const gems = state.results.filter(r => r && r.gotGem).length;
+        const res = await DevvitBridge.submitDailyScore({ totalStars, totalTime, dateKey });
+        const topPct = Math.max(1, 100 - res.percentile);
+        const flair = getUnlockedFlair(totalStars, totalTime, gems);
+
+        el.summaryTitle.textContent = state.mode === 'daily' ? `DaoTally #${dateKey}` : 'Practice Complete';
+        el.sumStars.textContent = `${totalStars}/9`;
+        el.sumTime.textContent = formatExactTime(totalTime);
+        el.sumStreak.textContent = `🔥 ${state.streak}`;
+        el.sumPercentile.textContent = `Top ${topPct}%`;
+        el.unlockedFlairName.textContent = flair;
+        el.btnClaimFlair.textContent = state.claimedFlair === flair ? '✓ Equipped' : 'Claim Flair';
+        el.btnClaimFlair.disabled = state.claimedFlair === flair;
+
+        if (state.claimedFlair) {
+          el.commentFlairTag.textContent = state.claimedFlair;
+          el.commentFlairTag.classList.remove('hidden');
+        } else {
+          el.commentFlairTag.classList.add('hidden');
+        }
+
+        el.commentPostedBadge.textContent = state.commentPosted ? '✓ Posted to Thread' : 'Spoiler-Free';
+        el.btnPostRedditComment.textContent = state.commentPosted ? '✓ Posted to Reddit Comments' : '💬 Post Result to Reddit Comments';
+        el.btnPostRedditComment.disabled = state.commentPosted;
+
+        el.sharePreview.textContent = buildShareText();
+        openModal(el.summaryModal);
+      }
+
+      async function renderLeaderboard() {
+        const userDone = state.mode !== 'custom' && state.results.every(Boolean);
+        const userStars = state.results.reduce((s, r) => s + (r ? r.stars : 0), 0);
+        const userTime = state.results.reduce((s, r) => s + (r ? r.timeSec : 0), 0);
+        const gems = state.results.filter(r => r && r.gotGem).length;
+
+        const userEntry = userDone ? {
+          user: 'u/You',
+          avatarBg: '#FF4500',
+          flair: state.claimedFlair || getUnlockedFlair(userStars, userTime, gems),
+          stars: userStars,
+          time: userTime,
+          isYou: true
+        } : null;
+
+        const entries = await DevvitBridge.getLeaderboard(userEntry);
+
+        el.leaderboardList.innerHTML = entries.map((e, i) => `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${e.isYou ? 'bg-[#FF4500]/15 border-[#FF4500]/50' : 'surface-sub'}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-5 text-xs font-black shrink-0 ${i === 0 ? 'text-amber-400' : 'text-muted'}">#${i + 1}</span>
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black text-white shrink-0" style="background:${safeHexColor(e.avatarBg)}">${escapeHtml(e.user.slice(2, 3).toUpperCase())}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">${escapeHtml(e.user)}</div>
+                <div class="text-[10px] text-amber-400 font-semibold truncate">${escapeHtml(e.flair)}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-bold tabular-nums shrink-0">
+              <span class="text-sky-400 font-black">${formatExactTime(e.time)}</span>
+              <span class="text-amber-400 text-[11px]">${e.stars}/9⭐</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // ============================================================
+      // 12. EVENTS, MODALS & BOOT
+      // ============================================================
+      function openModal(m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+      function closeModal(m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      function closeAllModals() {
+        [el.roundModal, el.summaryModal, el.createModal, el.helpModal, el.leaderboardModal].forEach(closeModal);
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.remove('hidden');
+        el.toast.classList.add('toast-enter');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.toast.classList.add('hidden'); }, 2400);
+      }
+
+      function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Copied! Ready to paste into Reddit.')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+        showToast('Copied! Ready to paste into Reddit.');
+      }
+
+      el.boardContainer.addEventListener('pointermove', (e) => {
+        if (!state.isDragging) return;
+        const target = document.elementFromPoint(e.clientX, e.clientY);
+        const tileBtn = target && target.closest ? target.closest('[data-idx]') : null;
+        if (tileBtn) handleTileInteract(Number(tileBtn.dataset.idx), true);
+      });
+
+      window.addEventListener('pointerup', () => { state.isDragging = false; });
+      window.addEventListener('pointercancel', () => { state.isDragging = false; });
+      window.addEventListener('resize', () => { ParticleFX.resize(); drawPathLines(); });
+
+      window.addEventListener('keydown', (e) => {
+        if ([el.roundModal, el.summaryModal, el.createModal, el.helpModal, el.leaderboardModal].some(m => !m.classList.contains('hidden'))) {
+          if (e.key === 'Escape') closeAllModals();
+          return;
+        }
+        const puzzle = getCurrentPuzzle();
+        if (state.results[state.roundIdx] || state.isPaused || state.isTimedOut) return;
+
+        const tip = state.path[state.path.length - 1];
+        const r = Math.floor(tip / puzzle.size);
+        const c = tip % puzzle.size;
+        let nextIdx = -1;
+
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { if (r > 0) nextIdx = (r - 1) * puzzle.size + c; }
+        else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { if (r < puzzle.size - 1) nextIdx = (r + 1) * puzzle.size + c; }
+        else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { if (c > 0) nextIdx = r * puzzle.size + (c - 1); }
+        else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { if (c < puzzle.size - 1) nextIdx = r * puzzle.size + (c + 1); }
+        else if (e.key === 'Backspace') {
+          if (state.isDemoRunning) stopDemo();
+          if (state.path.length > 1) { state.path.pop(); AudioEngine.playUndo(); persistInProgressRound(); renderAll(); }
+          return;
+        } else if (e.key === 'r' || e.key === 'R') {
+          if (state.isDemoRunning) stopDemo();
+          state.path = [puzzle.startIdx];
+          persistInProgressRound();
+          renderAll();
+          return;
+        } else if (e.key === 'h' || e.key === 'H') {
+          giveHint();
+          return;
+        }
+
+        if (nextIdx !== -1) {
+          e.preventDefault();
+          handleTileInteract(nextIdx, false);
+        }
+      });
+
+      el.btnUndo.addEventListener('click', () => {
+        if (state.isDemoRunning) stopDemo();
+        if (state.path.length > 1 && !state.results[state.roundIdx] && !state.isPaused && !state.isTimedOut) {
+          state.path.pop();
+          state.hintTileIdx = null;
+          AudioEngine.playUndo();
+          persistInProgressRound();
+          renderAll();
+        }
+      });
+
+      el.btnReset.addEventListener('click', () => {
+        if (state.isDemoRunning) stopDemo();
+        const puzzle = getCurrentPuzzle();
+        if (!state.results[state.roundIdx] && !state.isPaused && !state.isTimedOut) {
+          state.path = [puzzle.startIdx];
+          state.hintTileIdx = null;
+          AudioEngine.playUndo();
+          persistInProgressRound();
+          renderAll();
+        }
+      });
+
+      el.btnHint.addEventListener('click', giveHint);
+      el.btnDemo.addEventListener('click', runAutoDemo);
+      el.btnPractice.addEventListener('click', () => initMode(state.mode === 'daily' ? 'practice' : 'daily'));
+
+      el.btnTheme.addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+        saveStorage();
+      });
+
+      el.btnMute.addEventListener('click', () => {
+        AudioEngine.muted = !AudioEngine.muted;
+        el.iconSoundOn.classList.toggle('hidden', AudioEngine.muted);
+        el.iconSoundOff.classList.toggle('hidden', !AudioEngine.muted);
+      });
+
+      el.btnToggleHeatmap.addEventListener('click', () => {
+        state.showHeatmap = !state.showHeatmap;
+        renderAll();
+      });
+
+      el.btnInspectHeatmap.addEventListener('click', () => {
+        closeModal(el.roundModal);
+        state.showHeatmap = true;
+        renderAll();
+      });
+
+      el.btnNextRound.addEventListener('click', () => {
+        closeModal(el.roundModal);
+        if (state.mode === 'custom') {
+          initMode('daily');
+          return;
+        }
+        const nextOpen = state.results.findIndex(r => !r);
+        if (nextOpen === -1) openSummaryModal();
+        else loadRound(nextOpen);
+      });
+
+      el.btnCreate.addEventListener('click', () => {
+        pauseGame(true);
+        initMaker(makerState.size);
+        openModal(el.createModal);
+      });
+      el.btnCloseCreate.addEventListener('click', () => closeModal(el.createModal));
+      el.btnMaker3x3.addEventListener('click', () => initMaker(3));
+      el.btnMaker4x4.addEventListener('click', () => initMaker(4));
+      el.btnMakerRoll.addEventListener('click', () => initMaker(makerState.size));
+      el.btnMakerModeToggle.addEventListener('click', () => {
+        makerState.editMode = !makerState.editMode;
+        renderMaker();
+      });
+      el.btnMakerPlay.addEventListener('click', () => {
+        const custom = buildCustomPuzzleFromMaker();
+        closeModal(el.createModal);
+        initMode('custom', custom);
+        showToast('Playing your custom DaoTally puzzle!');
+      });
+      el.btnMakerPost.addEventListener('click', async () => {
+        const custom = buildCustomPuzzleFromMaker();
+        const res = await DevvitBridge.publishCustomPost(custom);
+        if (res.ok) {
+          closeModal(el.createModal);
+          initMode('custom', custom);
+          showToast(`Published to r/DaoTally (${res.postId})!`);
+        }
+      });
+
+      el.btnHelp.addEventListener('click', () => { pauseGame(true); openModal(el.helpModal); });
+      el.btnCloseHelp.addEventListener('click', () => closeModal(el.helpModal));
+      el.btnGotIt.addEventListener('click', () => closeModal(el.helpModal));
+
+      el.btnLeaderboard.addEventListener('click', () => {
+        pauseGame(true);
+        renderLeaderboard();
+        openModal(el.leaderboardModal);
+      });
+      el.btnCloseLeaderboard.addEventListener('click', () => closeModal(el.leaderboardModal));
+
+      el.btnViewSummary.addEventListener('click', openSummaryModal);
+      el.btnCloseSummary.addEventListener('click', () => closeModal(el.summaryModal));
+
+      el.btnClaimFlair.addEventListener('click', async () => {
+        const flair = el.unlockedFlairName.textContent;
+        const res = await DevvitBridge.setUserFlair(flair);
+        if (res.ok) {
+          state.claimedFlair = flair;
+          saveStorage();
+          el.btnClaimFlair.textContent = '✓ Equipped';
+          el.btnClaimFlair.disabled = true;
+          el.commentFlairTag.textContent = flair;
+          el.commentFlairTag.classList.remove('hidden');
+          renderAll();
+          showToast(`Flair "${flair}" equipped!`);
+        }
+      });
+
+      el.btnPostRedditComment.addEventListener('click', async () => {
+        const text = buildShareText();
+        const res = await DevvitBridge.postResultComment(text);
+        if (res.ok) {
+          state.commentPosted = true;
+          el.commentPostedBadge.textContent = '✓ Posted to Thread';
+          el.btnPostRedditComment.textContent = '✓ Posted to Reddit Comments';
+          el.btnPostRedditComment.disabled = true;
+          showToast('Posted spoiler-free trail to Reddit thread!');
+        }
+      });
+
+      el.btnShareComment.addEventListener('click', () => copyToClipboard(buildShareText()));
+      el.btnPlayPracticeFromSum.addEventListener('click', () => {
+        closeModal(el.summaryModal);
+        initMode('practice');
+      });
+
+      el.btnPause.addEventListener('click', () => {
+        if (state.results[state.roundIdx]) return;
+        if (state.isPaused) resumeGame();
+        else pauseGame(false);
+      });
+
+      el.btnResume.addEventListener('click', resumeGame);
+      el.btnRetryRound.addEventListener('click', () => {
+        const puzzle = getCurrentPuzzle();
+        state.path = [puzzle.startIdx];
+        state.hintTileIdx = null;
+        startTimer(0);
+        renderAll();
+      });
+      el.btnTimeoutDemo.addEventListener('click', () => {
+        el.timeoutOverlay.classList.add('hidden');
+        el.timeoutOverlay.classList.remove('flex');
+        state.isTimedOut = false;
+        runAutoDemo();
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && !state.results[state.roundIdx] && !state.isDemoRunning) {
+          pauseGame(true);
+        }
+      });
+
+      window.addEventListener('beforeunload', () => {
+        persistInProgressRound();
+      });
+
+      window.onload = function () {
+        ParticleFX.init(el.fxCanvas);
+        initMode('daily');
+      };
+    })();
+  </script>
+</body>
+</html>
