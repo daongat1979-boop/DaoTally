@@ -318,13 +318,15 @@
         <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-[#FF571A] to-[#D93A00] flex items-center justify-center shadow-md font-black text-white text-xs tracking-tight shrink-0">
           DT
         </div>
-        <div class="min-w-0 flex-1">
+        <div class="min-w-0 flex-1 overflow-hidden">
           <div class="flex items-center gap-1 min-w-0">
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-none shrink-0">DaoTally</h1>
-            <span id="modeBadge" class="text-[9px] font-bold uppercase tracking-wide px-1 py-0.5 rounded bg-[#FF4500]/20 text-[#FF6A33] border border-[#FF4500]/30 shrink-0">Daily</span>
-            <span id="activeFlairPill" class="hidden text-[9px] font-bold px-1 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/35 truncate max-w-[64px]"></span>
+            <span id="activeFlairPill" class="hidden text-[9px] font-bold px-1 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/35 truncate max-w-[70px]"></span>
           </div>
-          <p id="dateSubtitle" class="text-[10px] sm:text-[11px] text-muted mt-0.5 leading-none truncate">Loading...</p>
+          <div class="flex items-center gap-1 mt-0.5 min-w-0">
+            <span id="modeBadge" class="text-[8px] font-bold uppercase tracking-wide px-1 py-[1px] rounded bg-[#FF4500]/20 text-[#FF6A33] border border-[#FF4500]/30 shrink-0">Daily</span>
+            <p id="dateSubtitle" class="text-[10px] text-muted leading-none truncate">Loading...</p>
+          </div>
         </div>
       </div>
 
@@ -453,20 +455,20 @@
     </div>
 
     <!-- Action Controls -->
-    <div class="px-3.5 pb-3 flex items-center justify-between gap-1.5">
-      <button id="btnUndo" type="button" class="btn-surface flex-1 py-2 px-2 rounded-xl border text-xs font-bold transition disabled:opacity-40">
+    <div class="px-3.5 pb-3 grid grid-cols-5 gap-1.5">
+      <button id="btnUndo" type="button" class="btn-surface h-9 px-1 rounded-xl border text-[11px] font-bold transition disabled:opacity-40 flex items-center justify-center whitespace-nowrap">
         ↩ Undo
       </button>
-      <button id="btnReset" type="button" class="btn-surface flex-1 py-2 px-2 rounded-xl border text-xs font-bold transition disabled:opacity-40">
+      <button id="btnReset" type="button" class="btn-surface h-9 px-1 rounded-xl border text-[11px] font-bold transition disabled:opacity-40 flex items-center justify-center whitespace-nowrap">
         ↺ Reset
       </button>
-      <button id="btnHint" type="button" class="flex-1 py-2 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-bold text-amber-400 transition disabled:opacity-40">
+      <button id="btnHint" type="button" class="h-9 px-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-[11px] font-bold text-amber-400 transition disabled:opacity-40 flex items-center justify-center whitespace-nowrap">
         💡 Hint
       </button>
-      <button id="btnDemo" type="button" class="flex-1 py-2 px-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-bold text-emerald-400 transition" title="Watch automated step-by-step solution">
+      <button id="btnDemo" type="button" class="h-9 px-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-bold text-emerald-400 transition flex items-center justify-center whitespace-nowrap" title="Watch automated step-by-step solution">
         ▶ Demo
       </button>
-      <button id="btnPractice" type="button" class="btn-surface py-2 px-2.5 rounded-xl border text-xs font-bold text-sky-400 transition" title="Switch between Daily and Endless Practice">
+      <button id="btnPractice" type="button" class="btn-surface h-9 px-1 rounded-xl border text-[11px] font-bold text-sky-400 transition flex items-center justify-center whitespace-nowrap" title="Switch between Daily and Endless Practice">
         🎲 Practice
       </button>
     </div>
@@ -1665,7 +1667,7 @@
             setTimeout(() => showToast('👋 Welcome back! Resumed your saved score & trail.'), 350);
           }
           el.modeBadge.textContent = 'Daily';
-          el.modeBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#FF4500]/20 text-[#FF6A33] border border-[#FF4500]/30';
+          el.modeBadge.className = 'text-[8px] font-bold uppercase tracking-wide px-1 py-[1px] rounded bg-[#FF4500]/20 text-[#FF6A33] border border-[#FF4500]/30 shrink-0';
           const weekdayTwists = ['☯ Polarity Shift', '⚡ Sharp Start', '💎 Gem Hunter', '☯ Yin-Yang Flow', '🔥 Par Sprint', '👑 Master Grid', '☯ Dao Balance'];
           const twistName = weekdayTwists[new Date().getUTCDay()];
           el.dateSubtitle.textContent = `#${dateKey} · ${twistName}`;
@@ -1677,7 +1679,7 @@
           state.demoUsedByRound = [false];
           state.roundIdx = 0;
           el.modeBadge.textContent = 'Custom';
-          el.modeBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400 border border-purple-500/30';
+          el.modeBadge.className = 'text-[8px] font-bold uppercase tracking-wide px-1 py-[1px] rounded bg-purple-500/20 text-purple-400 border border-purple-500/30 shrink-0';
           el.dateSubtitle.textContent = 'Community Maker Challenge';
           el.btnPractice.textContent = '📅 Daily';
         } else {
@@ -1689,7 +1691,7 @@
           state.demoUsedByRound = [false, false, false];
           state.roundIdx = 0;
           el.modeBadge.textContent = 'Practice';
-          el.modeBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 border border-sky-500/30';
+          el.modeBadge.className = 'text-[8px] font-bold uppercase tracking-wide px-1 py-[1px] rounded bg-sky-500/20 text-sky-400 border border-sky-500/30 shrink-0';
           el.dateSubtitle.textContent = 'Endless Random Seed';
           el.btnPractice.textContent = '📅 Daily';
         }
@@ -2034,6 +2036,7 @@
         const validNeighbors = new Set(isWon ? [] : neighborsOf(tip, puzzle.size).filter(n => !state.path.includes(n) && !puzzle.tiles[n].isWall));
 
         el.gridEl.style.gridTemplateColumns = `repeat(${puzzle.size}, minmax(0, 1fr))`;
+        el.gridEl.style.gridTemplateRows = `repeat(${puzzle.size}, minmax(0, 1fr))`;
 
         const boardFlipped = typeof puzzle.flipIdx === 'number' && puzzle.flipIdx >= 0 && state.path.includes(puzzle.flipIdx);
         if (el.polarityStatus) {
@@ -2082,7 +2085,7 @@
           if (isHint && !isSelected) stateClass += ' tile-hint';
 
           const fontSize = puzzle.size === 3 ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl';
-          btn.className = `tile-btn rounded-xl border-2 flex flex-col items-center justify-center font-black select-none ${fontSize} ${stateClass}`;
+          btn.className = `tile-btn min-w-0 min-h-0 w-full h-full rounded-xl border-2 flex flex-col items-center justify-center font-black select-none ${fontSize} ${stateClass}`;
 
           const topLeftBadge = tile.isFlip
             ? '<span class="absolute top-1 left-1.5 text-[11px] leading-none" title="Dao Flip: Inverts remaining + and −">☯</span>'
