@@ -1189,6 +1189,8 @@
         lastTickSec: -1,
         timerId: null,
         demoTimerId: null,
+        demoResetTimeoutId: null,
+        demoPrevSavedResult: null,
         isDemoRunning: false,
         inProgressByRound: [null, null, null], // { path, elapsedSec }
         streak: 0,
@@ -1559,18 +1561,33 @@
           clearInterval(state.demoTimerId);
           state.demoTimerId = null;
         }
+        if (state.demoResetTimeoutId) {
+          clearTimeout(state.demoResetTimeoutId);
+          state.demoResetTimeoutId = null;
+        }
         state.isDemoRunning = false;
         if (el.btnDemo) el.btnDemo.textContent = '▶ Demo';
       }
 
       function runAutoDemo() {
+        const puzzle = getCurrentPuzzle();
         if (state.isDemoRunning) {
           stopDemo();
+          if (state.demoPrevSavedResult) {
+            state.results[state.roundIdx] = state.demoPrevSavedResult;
+            state.path = [...state.demoPrevSavedResult.path];
+          } else {
+            state.path = [puzzle.startIdx];
+            state.hintTileIdx = null;
+            startTimer(0);
+          }
+          state.demoPrevSavedResult = null;
           renderAll();
+          showToast('Demo stopped — your turn!');
           return;
         }
-        const puzzle = getCurrentPuzzle();
         const prevSavedResult = state.results[state.roundIdx];
+        state.demoPrevSavedResult = prevSavedResult;
         if (!prevSavedResult) {
           state.demoUsedByRound[state.roundIdx] = true;
           if (state.mode === 'daily') saveStorage();
@@ -1606,11 +1623,14 @@
             AudioEngine.playWin();
             if (prevSavedResult) {
               state.results[state.roundIdx] = prevSavedResult;
+              state.demoPrevSavedResult = null;
               renderAll();
               showToast('Optimal route shown — your saved score is intact!');
             } else {
+              state.demoPrevSavedResult = null;
               showToast('Demo done! Resetting in 1.5s for your turn...');
-              setTimeout(() => {
+              state.demoResetTimeoutId = setTimeout(() => {
+                state.demoResetTimeoutId = null;
                 if (!state.results[state.roundIdx] && !state.isDemoRunning) {
                   state.path = [puzzle.startIdx];
                   state.hintTileIdx = null;
