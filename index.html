@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DaoTally — Daily Math Path Puzzle for Reddit</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -663,7 +662,7 @@
         <h2 class="text-lg font-black">r/DaoTally Daily Board</h2>
         <button id="btnCloseLeaderboard" type="button" aria-label="Close" class="btn-surface p-1.5 rounded-lg border">✕</button>
       </div>
-      <p class="text-[11px] text-muted mb-3">⚡ Ranked by <strong class="text-sky-400">fastest total time</strong> (#1 = quickest solver) · Devvit Redis ready.</p>
+      <p class="text-[11px] text-muted mb-3">⚡ Ranked by <strong class="text-sky-400">fastest total time</strong> (#1 = quickest solver) · Demo-assisted runs excluded.</p>
       <div id="leaderboardList" class="space-y-1.5">
         <!-- Rendered by JS -->
       </div>
@@ -1806,18 +1805,19 @@
         }
 
         AudioEngine.playWin(allDone || (stars === 3 && gotGem));
-        if (typeof confetti === 'function') {
-          confetti({
-            particleCount: allDone ? 100 : 55,
-            spread: 72,
-            origin: { y: 0.6 },
-            colors: ['#FF4500', '#10B981', '#38BDF8', '#F59E0B', '#A78BFA']
+        if (el.boardContainer) {
+          const rect = el.boardContainer.getBoundingClientRect();
+          const cx = rect.width / 2;
+          const cy = rect.height / 2;
+          const colors = ['#FF4500', '#10B981', '#38BDF8', '#F59E0B', '#A78BFA'];
+          colors.forEach((col, i) => {
+            ParticleFX.burst(cx + (i - 2) * 26, cy, col, allDone ? 16 : 10);
           });
           if (allDone || stars === 3) {
             setTimeout(() => {
-              confetti({ particleCount: 40, angle: 60, spread: 55, origin: { x: 0.05, y: 0.65 }, colors: ['#FF4500', '#F59E0B', '#10B981'] });
-              confetti({ particleCount: 40, angle: 120, spread: 55, origin: { x: 0.95, y: 0.65 }, colors: ['#38BDF8', '#A78BFA', '#10B981'] });
-            }, 220);
+              ParticleFX.burst(cx * 0.35, cy * 0.7, '#F59E0B', 14);
+              ParticleFX.burst(cx * 1.65, cy * 0.7, '#10B981', 14);
+            }, 200);
           }
         }
 
