@@ -329,7 +329,7 @@
       </div>
 
       <div class="flex items-center gap-1 shrink-0">
-        <button id="btnCreate" type="button" title="Create Custom Puzzle" aria-label="Create Custom Puzzle" class="px-2 py-1.5 rounded-lg bg-[#FF4500]/15 hover:bg-[#FF4500]/25 border border-[#FF4500]/35 text-[#FF6A33] text-[11px] font-extrabold transition">
+        <button id="btnCreate" type="button" title="Create Custom Puzzle" aria-label="Create Custom Puzzle" class="px-1.5 py-1.5 rounded-lg bg-[#FF4500]/15 hover:bg-[#FF4500]/25 border border-[#FF4500]/35 text-[#FF6A33] text-[10px] font-extrabold transition">
           ✨ Create
         </button>
         <button id="btnLeaderboard" type="button" title="Subreddit Leaderboard" aria-label="Subreddit Leaderboard" class="btn-surface p-1.5 rounded-lg border transition">
@@ -387,7 +387,7 @@
           <div id="targetVal" class="text-3xl font-black tabular-nums leading-tight">0</div>
         </div>
         <div class="text-center">
-          <div class="text-[10px] uppercase tracking-wider font-bold text-muted">Par Steps</div>
+          <div class="text-[10px] uppercase tracking-wider font-bold text-muted">Steps (Par)</div>
           <div id="stepsVal" class="text-lg font-extrabold tabular-nums leading-tight mt-0.5">0 / 3</div>
         </div>
       </div>
@@ -1851,6 +1851,7 @@
         el.roundModalTitle.textContent = titleText;
         el.roundModalCheer.textContent = cheerText;
         el.roundModalSub.textContent = `Solved in ${formatExactTime(timeSec)} / ${getRoundLimitSec()}s limit · ${steps} steps (Par ${puzzle.parSteps})`;
+        el.roundPercentilePill.classList.toggle('hidden', usedDemo);
         el.roundPercentilePill.textContent = `⚡ Faster than ${roundPct}% of r/DaoTally players`;
         el.roundModalFormula.textContent = buildFormulaString(puzzle, state.path);
 
