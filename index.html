@@ -474,7 +474,7 @@
 
     <!-- Subtle Footer Tip & Community Counter -->
     <div class="surface-sub px-3.5 py-2 border-t flex items-center justify-between text-[11px] text-muted">
-      <span id="communityPulseFooter">v3.2 · <strong class="text-[var(--text-primary)]">142</strong> solved · <span id="polarityStatus" class="text-violet-400 font-bold">☯ Normal</span></span>
+      <span id="communityPulseFooter">v3.3 · <strong class="text-[var(--text-primary)]">142</strong> solved · <span id="polarityStatus" class="text-violet-400 font-bold">☯ Normal</span></span>
       <button id="btnViewSummary" type="button" class="hidden text-emerald-400 font-bold hover:underline shrink-0 ml-2">
         Result Card →
       </button>
@@ -1707,7 +1707,8 @@
         const posInPath = state.path.indexOf(tileIdx);
         const tip = state.path[state.path.length - 1];
 
-        if (posInPath === state.path.length - 2) {
+        if (state.path.length === 0) state.path = [puzzle.startIdx];
+        if (posInPath >= 0 && state.path.length >= 2 && posInPath === state.path.length - 2) {
           state.path.pop();
           state.hintTileIdx = null;
           AudioEngine.playUndo();
