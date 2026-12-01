@@ -315,17 +315,17 @@
   <div class="app-shell w-full max-w-md border rounded-2xl shadow-2xl overflow-hidden">
     <!-- Top Header -->
     <header class="surface-sub flex items-center justify-between px-3.5 py-2.5 border-b">
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF571A] to-[#D93A00] flex items-center justify-center shadow-md font-black text-white text-sm tracking-tight shrink-0">
+      <div class="flex items-center gap-2 min-w-0 flex-1 mr-1.5">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-[#FF571A] to-[#D93A00] flex items-center justify-center shadow-md font-black text-white text-xs tracking-tight shrink-0">
           DT
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <h1 class="text-base font-extrabold tracking-tight leading-none">DaoTally</h1>
-            <span id="modeBadge" class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#FF4500]/20 text-[#FF6A33] border border-[#FF4500]/30">Daily</span>
-            <span id="activeFlairPill" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/35 truncate max-w-[92px]"></span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1 min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-none shrink-0">DaoTally</h1>
+            <span id="modeBadge" class="text-[9px] font-bold uppercase tracking-wide px-1 py-0.5 rounded bg-[#FF4500]/20 text-[#FF6A33] border border-[#FF4500]/30 shrink-0">Daily</span>
+            <span id="activeFlairPill" class="hidden text-[9px] font-bold px-1 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/35 truncate max-w-[64px]"></span>
           </div>
-          <p id="dateSubtitle" class="text-[11px] text-muted mt-0.5 leading-none truncate">Loading...</p>
+          <p id="dateSubtitle" class="text-[10px] sm:text-[11px] text-muted mt-0.5 leading-none truncate">Loading...</p>
         </div>
       </div>
 
@@ -474,7 +474,7 @@
 
     <!-- Subtle Footer Tip & Community Counter -->
     <div class="surface-sub px-3.5 py-2 border-t flex items-center justify-between text-[11px] text-muted">
-      <span id="communityPulseFooter">v3.3 · <strong class="text-[var(--text-primary)]">142</strong> solved · <span id="polarityStatus" class="text-violet-400 font-bold">☯ Normal</span></span>
+      <span id="communityPulseFooter">v3.4 · <strong class="text-[var(--text-primary)]">142</strong> solved · <span id="polarityStatus" class="text-violet-400 font-bold">☯ Normal</span></span>
       <button id="btnViewSummary" type="button" class="hidden text-emerald-400 font-bold hover:underline shrink-0 ml-2">
         Result Card →
       </button>
@@ -671,7 +671,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-emerald-600 text-white text-xs font-bold shadow-xl border border-emerald-400/40 whitespace-nowrap">
+  <div id="toast" class="fixed top-3 left-1/2 -translate-x-1/2 z-50 hidden px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold shadow-xl border border-emerald-400/40 whitespace-nowrap max-w-[92vw] truncate">
     Copied!
   </div>
 
@@ -1179,6 +1179,7 @@
         path: [],
         hintTileIdx: null,
         hintUsedByRound: [false, false, false],
+        demoUsedByRound: [false, false, false],
         showHeatmap: false,
         isDragging: false,
         roundStartTs: Date.now(),
@@ -1234,7 +1235,8 @@
                   timeSec: Math.max(0.5, Math.min(300, Number(r.timeSec) || 10)),
                   gotGem: Boolean(r.gotGem),
                   path: [...r.path],
-                  usedHint: Boolean(r.usedHint)
+                  usedHint: Boolean(r.usedHint),
+                  usedDemo: Boolean(r.usedDemo)
                 };
               });
             }
@@ -1249,6 +1251,9 @@
             }
             if (Array.isArray(parsed.hintUsedByRound) && parsed.hintUsedByRound.length === 3) {
               state.hintUsedByRound = parsed.hintUsedByRound.map(Boolean);
+            }
+            if (Array.isArray(parsed.demoUsedByRound) && parsed.demoUsedByRound.length === 3) {
+              state.demoUsedByRound = parsed.demoUsedByRound.map(Boolean);
             }
             const hasSavedWork = state.results.some(Boolean) || state.inProgressByRound.some(p => p && p.path.length > 1);
             state.restoredSession = hasSavedWork;
@@ -1271,7 +1276,8 @@
             dailyDate: dateKey,
             dailyResults: isDaily ? state.results : (prev.dailyDate === dateKey ? prev.dailyResults : [null, null, null]),
             inProgressByRound: isDaily ? state.inProgressByRound : (prev.dailyDate === dateKey ? prev.inProgressByRound : [null, null, null]),
-            hintUsedByRound: isDaily ? state.hintUsedByRound : (prev.dailyDate === dateKey ? prev.hintUsedByRound : [false, false, false])
+            hintUsedByRound: isDaily ? state.hintUsedByRound : (prev.dailyDate === dateKey ? prev.hintUsedByRound : [false, false, false]),
+            demoUsedByRound: isDaily ? state.demoUsedByRound : (prev.dailyDate === dateKey ? prev.demoUsedByRound : [false, false, false])
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
         } catch (_) {}
@@ -1566,6 +1572,10 @@
         }
         const puzzle = getCurrentPuzzle();
         const prevSavedResult = state.results[state.roundIdx];
+        if (!prevSavedResult) {
+          state.demoUsedByRound[state.roundIdx] = true;
+          if (state.mode === 'daily') saveStorage();
+        }
         state.showHeatmap = false;
         state.path = [puzzle.startIdx];
         state.hintTileIdx = null;
@@ -1626,6 +1636,7 @@
           state.results = [null, null, null];
           state.inProgressByRound = [null, null, null];
           state.hintUsedByRound = [false, false, false];
+          state.demoUsedByRound = [false, false, false];
           state.restoredSession = false;
           loadStorage();
           const firstOpen = state.results.findIndex(r => !r);
@@ -1643,6 +1654,7 @@
           state.puzzles = [customPuzzle];
           state.results = [null];
           state.hintUsedByRound = [false];
+          state.demoUsedByRound = [false];
           state.roundIdx = 0;
           el.modeBadge.textContent = 'Custom';
           el.modeBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400 border border-purple-500/30';
@@ -1654,6 +1666,7 @@
           state.puzzles = ROUND_CONFIGS.map(cfg => generatePuzzle(cfg, `${seedBase}-r${cfg.id}`));
           state.results = [null, null, null];
           state.hintUsedByRound = [false, false, false];
+          state.demoUsedByRound = [false, false, false];
           state.roundIdx = 0;
           el.modeBadge.textContent = 'Practice';
           el.modeBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 border border-sky-500/30';
@@ -1765,7 +1778,9 @@
         if (steps > puzzle.parSteps + 1) stars = 1;
         else if (steps > puzzle.parSteps) stars = 2;
         const usedHint = Boolean(state.hintUsedByRound[state.roundIdx]);
+        const usedDemo = Boolean(state.demoUsedByRound[state.roundIdx]);
         if (usedHint && stars > 2) stars = 2;
+        if (usedDemo) stars = 1;
 
         const gotGem = puzzle.gemIdx >= 0 && state.path.includes(puzzle.gemIdx);
 
@@ -1774,7 +1789,8 @@
           timeSec,
           gotGem,
           path: [...state.path],
-          usedHint: usedHint
+          usedHint: usedHint,
+          usedDemo: usedDemo
         };
 
         const allDone = state.results.every(Boolean);
@@ -1809,7 +1825,10 @@
 
         let titleText = `${puzzle.config.label} Clear!`;
         let cheerText = 'You cracked the path — keep the momentum rolling!';
-        if (stars === 3 && gotGem) {
+        if (usedDemo) {
+          titleText = '🎬 Demo Assisted (Unranked)';
+          cheerText = 'Solved after watching Demo — excluded from speed leaderboard.';
+        } else if (stars === 3 && gotGem) {
           titleText = '👑 Legendary Dao Master!';
           cheerText = 'Flawless Par + Diamond Gem! Reddit top-tier mastery.';
         } else if (stars === 3 && timeSec <= 15) {
@@ -2286,7 +2305,8 @@
       }
 
       async function renderLeaderboard() {
-        const userDone = state.mode !== 'custom' && state.results.every(Boolean);
+        const anyDemoUsed = state.results.some(r => r && r.usedDemo);
+        const userDone = state.mode !== 'custom' && state.results.every(Boolean) && !anyDemoUsed;
         const userStars = state.results.reduce((s, r) => s + (r ? r.stars : 0), 0);
         const userTime = state.results.reduce((s, r) => s + (r ? r.timeSec : 0), 0);
         const gems = state.results.filter(r => r && r.gotGem).length;
