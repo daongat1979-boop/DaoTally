@@ -71,13 +71,22 @@
       user-select: none;
     }
 
+    html, body {
+      touch-action: manipulation;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    button {
+      touch-action: manipulation;
+    }
+
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg-page);
       color: var(--text-primary);
       min-height: 100vh;
       margin: 0;
-      overflow-x: hidden;
       transition: background 220ms ease, color 180ms ease;
     }
 
@@ -475,7 +484,7 @@
 
     <!-- Subtle Footer Tip & Community Counter -->
     <div class="surface-sub px-3.5 py-2 border-t flex items-center justify-between text-[11px] text-muted">
-      <span id="communityPulseFooter">v3.5 · <strong class="text-[var(--text-primary)]">142</strong> solved · <span id="polarityStatus" class="text-violet-400 font-bold">☯ Normal</span></span>
+      <span id="communityPulseFooter">v3.6 · <strong class="text-[var(--text-primary)]">142</strong> solved · <span id="polarityStatus" class="text-violet-400 font-bold">☯ Normal</span></span>
       <button id="btnViewSummary" type="button" class="hidden text-emerald-400 font-bold hover:underline shrink-0 ml-2">
         Result Card →
       </button>
@@ -1784,6 +1793,7 @@
           el.boardContainer.classList.remove('animate-shake');
           void el.boardContainer.offsetWidth;
           el.boardContainer.classList.add('animate-shake');
+          showToast('Tap an adjacent tile (Up, Down, Left, Right)!');
         }
       }
 
