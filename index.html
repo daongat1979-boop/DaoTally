@@ -412,7 +412,7 @@
 
     <!-- Interactive Puzzle Grid -->
     <div class="px-3.5 pb-2.5">
-      <div id="boardContainer" class="surface-board board-wrapper w-full aspect-square max-w-[356px] mx-auto border rounded-2xl p-3">
+      <div id="boardContainer" class="surface-board board-wrapper w-full aspect-square max-w-[328px] mx-auto border rounded-2xl p-2.5">
         <svg id="pathSvg" aria-hidden="true"></svg>
         <canvas id="fxCanvas" aria-hidden="true"></canvas>
         <div id="gridEl" class="tile-layer grid gap-2.5 w-full h-full">
@@ -475,7 +475,7 @@
 
     <!-- Subtle Footer Tip & Community Counter -->
     <div class="surface-sub px-3.5 py-2 border-t flex items-center justify-between text-[11px] text-muted">
-      <span id="communityPulseFooter">v3.4 · <strong class="text-[var(--text-primary)]">142</strong> solved · <span id="polarityStatus" class="text-violet-400 font-bold">☯ Normal</span></span>
+      <span id="communityPulseFooter">v3.5 · <strong class="text-[var(--text-primary)]">142</strong> solved · <span id="polarityStatus" class="text-violet-400 font-bold">☯ Normal</span></span>
       <button id="btnViewSummary" type="button" class="hidden text-emerald-400 font-bold hover:underline shrink-0 ml-2">
         Result Card →
       </button>
@@ -2035,6 +2035,7 @@
         const tip = state.path[state.path.length - 1];
         const validNeighbors = new Set(isWon ? [] : neighborsOf(tip, puzzle.size).filter(n => !state.path.includes(n) && !puzzle.tiles[n].isWall));
 
+        el.boardContainer.style.maxWidth = puzzle.size === 3 ? '284px' : '328px';
         el.gridEl.style.gridTemplateColumns = `repeat(${puzzle.size}, minmax(0, 1fr))`;
         el.gridEl.style.gridTemplateRows = `repeat(${puzzle.size}, minmax(0, 1fr))`;
 
