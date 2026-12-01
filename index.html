@@ -474,7 +474,7 @@
 
     <!-- Subtle Footer Tip & Community Counter -->
     <div class="surface-sub px-3.5 py-2 border-t flex items-center justify-between text-[11px] text-muted">
-      <span id="communityPulseFooter">r/DaoTally · <strong class="text-[var(--text-primary)]">142</strong> solved · <span id="polarityStatus" class="text-violet-400 font-bold">☯ Normal</span></span>
+      <span id="communityPulseFooter">v3.2 · <strong class="text-[var(--text-primary)]">142</strong> solved · <span id="polarityStatus" class="text-violet-400 font-bold">☯ Normal</span></span>
       <button id="btnViewSummary" type="button" class="hidden text-emerald-400 font-bold hover:underline shrink-0 ml-2">
         Result Card →
       </button>
@@ -2357,15 +2357,45 @@
         showToast('Copied! Ready to paste into Reddit.');
       }
 
-      el.gridEl.addEventListener('pointerdown', (e) => {
-        const tileBtn = e.target && e.target.closest ? e.target.closest('[data-idx]') : null;
+      let lastTouchTs = 0;
+      let lastTileTapTs = 0;
+      let lastTileTapIdx = -1;
+
+      function triggerTileTap(tileBtn, fromTouch) {
         if (!tileBtn) return;
         const idx = Number(tileBtn.dataset.idx);
         const puzzle = getCurrentPuzzle();
         if (!puzzle || !puzzle.tiles[idx] || puzzle.tiles[idx].isWall || state.results[state.roundIdx] || state.isPaused || state.isTimedOut) return;
-        e.preventDefault();
+        const now = Date.now();
+        if (idx === lastTileTapIdx && now - lastTileTapTs < 280) return;
+        lastTileTapIdx = idx;
+        lastTileTapTs = now;
+        if (fromTouch) lastTouchTs = now;
         state.isDragging = true;
         handleTileInteract(idx, false);
+      }
+
+      el.gridEl.addEventListener('touchstart', (e) => {
+        const tileBtn = e.target && e.target.closest ? e.target.closest('[data-idx]') : null;
+        if (!tileBtn) return;
+        e.preventDefault();
+        triggerTileTap(tileBtn, true);
+      }, { passive: false });
+
+      el.gridEl.addEventListener('pointerdown', (e) => {
+        if (Date.now() - lastTouchTs < 450) return;
+        const tileBtn = e.target && e.target.closest ? e.target.closest('[data-idx]') : null;
+        if (!tileBtn) return;
+        e.preventDefault();
+        triggerTileTap(tileBtn, false);
+      });
+
+      el.gridEl.addEventListener('click', (e) => {
+        if (Date.now() - lastTileTapTs < 450) return;
+        const tileBtn = e.target && e.target.closest ? e.target.closest('[data-idx]') : null;
+        if (!tileBtn) return;
+        triggerTileTap(tileBtn, false);
+        state.isDragging = false;
       });
 
       el.boardContainer.addEventListener('pointermove', (e) => {
@@ -2386,6 +2416,8 @@
       }, { passive: false });
 
       window.addEventListener('pointerup', () => { state.isDragging = false; });
+      window.addEventListener('touchend', () => { state.isDragging = false; });
+      window.addEventListener('touchcancel', () => { state.isDragging = false; });
       window.addEventListener('pointercancel', () => { state.isDragging = false; });
       window.addEventListener('resize', () => { ParticleFX.resize(); drawPathLines(); });
 
