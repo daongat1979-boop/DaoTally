@@ -360,8 +360,21 @@
       </div>
     </header>
 
+    <!-- Mode Switcher Bar -->
+    <div class="px-3.5 pt-2 pb-0 grid grid-cols-3 gap-1.5">
+      <button id="btnModeDaily" type="button" class="h-7 rounded-lg text-[11px] font-extrabold border transition flex items-center justify-center gap-1 bg-[#FF4500]/20 border-[#FF4500] text-white">
+        📅 Daily
+      </button>
+      <button id="btnModePractice" type="button" class="btn-surface h-7 rounded-lg text-[11px] font-bold border transition flex items-center justify-center gap-1 text-sky-400">
+        🎲 Practice
+      </button>
+      <button id="btnModeRush" type="button" class="btn-surface h-7 rounded-lg text-[11px] font-bold border transition flex items-center justify-center gap-1 text-amber-400">
+        🔥 Rush
+      </button>
+    </div>
+
     <!-- Round Selector & Stats Strip -->
-    <div class="px-3.5 pt-2.5 pb-2 flex items-center justify-between gap-2">
+    <div class="px-3.5 pt-2 pb-1.5 flex items-center justify-between gap-2">
       <div id="roundTabs" class="flex items-center gap-1.5 flex-1">
         <!-- Populated by JS -->
       </div>
@@ -484,7 +497,7 @@
 
     <!-- Subtle Footer Tip & Community Counter -->
     <div class="surface-sub px-3.5 py-2 border-t flex items-center justify-between text-[11px] text-muted">
-      <span id="communityPulseFooter">v3.6 · <strong class="text-[var(--text-primary)]">142</strong> solved · <span id="polarityStatus" class="text-violet-400 font-bold">☯ Normal</span></span>
+      <span id="communityPulseFooter">v3.7 · <strong class="text-[var(--text-primary)]">142</strong> solved · <span id="polarityStatus" class="text-violet-400 font-bold">☯ Normal</span></span>
       <button id="btnViewSummary" type="button" class="hidden text-emerald-400 font-bold hover:underline shrink-0 ml-2">
         Result Card →
       </button>
@@ -1208,6 +1221,10 @@
         streak: 0,
         bestStreak: 0,
         lifetimeStars: 0,
+        rushStage: 1,
+        rushBest: 0,
+        rushUnranked: false,
+        rushAdvanceTimeoutId: null,
         lastCompletedDate: null,
         claimedFlair: null,
         commentPosted: false,
@@ -1230,6 +1247,7 @@
           state.streak = safeNonNegInt(parsed.streak, 10000);
           state.bestStreak = Math.max(state.streak, safeNonNegInt(parsed.bestStreak, 10000));
           state.lifetimeStars = safeNonNegInt(parsed.lifetimeStars, 1000000);
+          state.rushBest = safeNonNegInt(parsed.rushBest, 10000);
           state.lastCompletedDate = typeof parsed.lastCompletedDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.lastCompletedDate)
             ? parsed.lastCompletedDate
             : null;
@@ -1283,6 +1301,7 @@
             streak: state.streak,
             bestStreak: Math.max(state.bestStreak, state.streak),
             lifetimeStars: state.lifetimeStars,
+            rushBest: state.rushBest,
             lastCompletedDate: state.lastCompletedDate,
             claimedFlair: state.claimedFlair,
             theme: state.theme,
@@ -1341,6 +1360,9 @@
         btnHint: document.getElementById('btnHint'),
         btnDemo: document.getElementById('btnDemo'),
         btnPractice: document.getElementById('btnPractice'),
+        btnModeDaily: document.getElementById('btnModeDaily'),
+        btnModePractice: document.getElementById('btnModePractice'),
+        btnModeRush: document.getElementById('btnModeRush'),
         btnCreate: document.getElementById('btnCreate'),
         btnTheme: document.getElementById('btnTheme'),
         iconSun: document.getElementById('iconSun'),
@@ -1515,7 +1537,9 @@
         el.btnPause.classList.remove('timer-urgent');
         el.timerVal.textContent = '0s';
         const limit = getRoundLimitSec();
-        el.timeoutMsg.textContent = `${getCurrentPuzzle().config.label} limit is ${limit}s. Retry to beat the clock and rank #1!`;
+        el.timeoutMsg.textContent = state.mode === 'rush'
+          ? `Rush ended at Stage ${state.rushStage} (Best: Stage ${state.rushBest}). Ready for another run?`
+          : `${getCurrentPuzzle().config.label} limit is ${limit}s. Retry to beat the clock and rank #1!`;
         el.timeoutOverlay.classList.remove('hidden');
         el.timeoutOverlay.classList.add('flex');
         AudioEngine.playUndo();
@@ -1602,6 +1626,7 @@
         state.demoPrevSavedResult = prevSavedResult;
         if (!prevSavedResult) {
           state.demoUsedByRound[state.roundIdx] = true;
+          if (state.mode === 'rush') state.rushUnranked = true;
           if (state.mode === 'daily') saveStorage();
         }
         state.showHeatmap = false;
@@ -1656,8 +1681,30 @@
         }, 620);
       }
 
+      function getRushConfig(stage) {
+        if (stage <= 2) {
+          return { id: 0, label: `Stage ${stage}`, size: 3, parSteps: 3, timeLimitSec: 22, allowMul: true, allowDiv: false, walls: 0, hasGem: false, hasFlip: false };
+        }
+        if (stage <= 5) {
+          return { id: 1, label: `Stage ${stage}`, size: 4, parSteps: 4, timeLimitSec: 30, allowMul: true, allowDiv: false, walls: 0, hasGem: true, hasFlip: true };
+        }
+        return { id: 2, label: `Stage ${stage}`, size: 4, parSteps: 5, timeLimitSec: 35, allowMul: true, allowDiv: true, walls: 2, hasGem: true, hasFlip: true };
+      }
+
+      function updateModeButtons() {
+        const activeCls = 'h-7 rounded-lg text-[11px] font-extrabold border transition flex items-center justify-center gap-1 bg-[#FF4500] border-[#FF7A45] text-white shadow-sm';
+        const idleCls = 'btn-surface h-7 rounded-lg text-[11px] font-bold border transition flex items-center justify-center gap-1';
+        if (el.btnModeDaily) el.btnModeDaily.className = state.mode === 'daily' ? activeCls : `${idleCls} text-slate-300`;
+        if (el.btnModePractice) el.btnModePractice.className = state.mode === 'practice' ? activeCls : `${idleCls} text-sky-400`;
+        if (el.btnModeRush) el.btnModeRush.className = state.mode === 'rush' ? activeCls : `${idleCls} text-amber-400`;
+      }
+
       function initMode(mode, customPuzzle, isInitialBoot) {
         stopDemo();
+        if (state.rushAdvanceTimeoutId) {
+          clearTimeout(state.rushAdvanceTimeoutId);
+          state.rushAdvanceTimeoutId = null;
+        }
         state.mode = mode;
         state.showHeatmap = false;
         state.commentPosted = false;
@@ -1691,6 +1738,19 @@
           el.modeBadge.className = 'text-[8px] font-bold uppercase tracking-wide px-1 py-[1px] rounded bg-purple-500/20 text-purple-400 border border-purple-500/30 shrink-0';
           el.dateSubtitle.textContent = 'Community Maker Challenge';
           el.btnPractice.textContent = '📅 Daily';
+        } else if (mode === 'rush') {
+          state.rushStage = 1;
+          state.rushUnranked = false;
+          const cfg = getRushConfig(1);
+          state.puzzles = [generatePuzzle(cfg, `rush-${Date.now()}-s1-${Math.random()}`)];
+          state.results = [null];
+          state.hintUsedByRound = [false];
+          state.demoUsedByRound = [false];
+          state.roundIdx = 0;
+          el.modeBadge.textContent = 'Rush';
+          el.modeBadge.className = 'text-[8px] font-bold uppercase tracking-wide px-1 py-[1px] rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 shrink-0';
+          el.dateSubtitle.textContent = `Endless · Best Stage ${state.rushBest}`;
+          el.btnPractice.textContent = '📅 Daily';
         } else {
           state.practiceSeedCounter++;
           const seedBase = `practice-${Date.now()}-${state.practiceSeedCounter}`;
@@ -1704,6 +1764,7 @@
           el.dateSubtitle.textContent = 'Endless Random Seed';
           el.btnPractice.textContent = '📅 Daily';
         }
+        updateModeButtons();
         loadRound(state.roundIdx);
       }
 
@@ -1837,6 +1898,30 @@
           saveStorage();
         }
 
+        if (state.mode === 'rush') {
+          AudioEngine.playWin(false);
+          if (!state.rushUnranked && state.rushStage > state.rushBest) {
+            state.rushBest = state.rushStage;
+            saveStorage();
+          }
+          renderAll();
+          const nextStage = state.rushStage + 1;
+          showToast(`🔥 Stage ${state.rushStage} Clear! Advancing to Stage ${nextStage}...`);
+          state.rushAdvanceTimeoutId = setTimeout(() => {
+            state.rushAdvanceTimeoutId = null;
+            if (state.mode !== 'rush') return;
+            state.rushStage = nextStage;
+            const cfg = getRushConfig(nextStage);
+            state.puzzles = [generatePuzzle(cfg, `rush-${Date.now()}-s${nextStage}-${Math.random()}`)];
+            state.results = [null];
+            state.hintUsedByRound = [false];
+            state.demoUsedByRound = [false];
+            el.dateSubtitle.textContent = `Endless · Best Stage ${state.rushBest}`;
+            loadRound(0);
+          }, 950);
+          return;
+        }
+
         AudioEngine.playWin(allDone || (stars === 3 && gotGem));
         if (el.boardContainer) {
           const rect = el.boardContainer.getBoundingClientRect();
@@ -1938,9 +2023,15 @@
 
         el.streakVal.textContent = String(state.streak);
 
-        // Round Tabs
+        // Round Tabs (or Endless Rush Stage Pill)
         el.roundTabs.innerHTML = '';
-        state.puzzles.forEach((p, i) => {
+        if (state.mode === 'rush') {
+          const pill = document.createElement('div');
+          pill.className = 'flex-1 h-8 px-2.5 rounded-lg text-[11px] font-extrabold border bg-amber-500/15 border-amber-500/40 text-amber-300 flex items-center justify-between';
+          pill.innerHTML = `<span>🔥 Stage #${state.rushStage}</span><span class="text-[10px] text-slate-300">Best: #${state.rushBest}</span>`;
+          el.roundTabs.appendChild(pill);
+        } else {
+          state.puzzles.forEach((p, i) => {
           const res = state.results[i];
           const active = i === state.roundIdx;
           const btn = document.createElement('button');
@@ -1958,9 +2049,10 @@
           btn.addEventListener('click', () => loadRound(i));
           el.roundTabs.appendChild(btn);
         });
+        }
 
         // Daily Flair Motivation Progress
-        const isMulti = state.mode !== 'custom';
+        const isMulti = state.mode === 'daily' || state.mode === 'practice';
         el.flairQuestBar.classList.toggle('hidden', !isMulti);
         if (isMulti) {
           const earnedStars = state.results.reduce((s, r) => s + (r ? r.stars : 0), 0);
@@ -2038,7 +2130,7 @@
         el.btnReset.disabled = isWon || state.path.length <= 1;
         el.btnHint.disabled = isWon;
 
-        const allDone = state.mode !== 'custom' && state.results.every(Boolean);
+        const allDone = (state.mode === 'daily' || state.mode === 'practice') && state.results.every(Boolean);
         el.btnViewSummary.classList.toggle('hidden', !allDone);
 
         // Render Grid
@@ -2546,6 +2638,9 @@
       el.btnHint.addEventListener('click', giveHint);
       el.btnDemo.addEventListener('click', runAutoDemo);
       el.btnPractice.addEventListener('click', () => initMode(state.mode === 'daily' ? 'practice' : 'daily'));
+      el.btnModeDaily.addEventListener('click', () => initMode('daily'));
+      el.btnModePractice.addEventListener('click', () => initMode('practice'));
+      el.btnModeRush.addEventListener('click', () => initMode('rush'));
 
       el.btnTheme.addEventListener('click', () => {
         applyTheme(state.theme === 'dark' ? 'light' : 'dark');
@@ -2664,6 +2759,10 @@
 
       el.btnResume.addEventListener('click', resumeGame);
       el.btnRetryRound.addEventListener('click', () => {
+        if (state.mode === 'rush') {
+          initMode('rush');
+          return;
+        }
         const puzzle = getCurrentPuzzle();
         state.path = [puzzle.startIdx];
         state.hintTileIdx = null;
