@@ -972,7 +972,7 @@
       // 5. PUZZLE GENERATOR (Guaranteed Solvable + Bonus Gem 💎)
       // ============================================================
       const ROUND_CONFIGS = [
-        { id: 0, label: 'Warm-up', size: 3, parSteps: 3, timeLimitSec: 25, allowMul: false, allowDiv: false, walls: 0, hasGem: false, hasFlip: false },
+        { id: 0, label: 'Warm-up', size: 3, parSteps: 3, timeLimitSec: 25, allowMul: true,  allowDiv: false, walls: 0, hasGem: false, hasFlip: false },
         { id: 1, label: 'Daily',   size: 4, parSteps: 4, timeLimitSec: 35, allowMul: true,  allowDiv: false, walls: 0, hasGem: true,  hasFlip: true  },
         { id: 2, label: 'Master',  size: 4, parSteps: 5, timeLimitSec: 50, allowMul: true,  allowDiv: true,  walls: 2, hasGem: true,  hasFlip: true  }
       ];
@@ -1084,7 +1084,8 @@
             };
           }
 
-          if (!mathOk || running === startVal || running < 12 || running > 99) continue;
+          const minTarget = config.id === 0 ? 18 : 14;
+          if (!mathOk || running === startVal || running < minTarget || running > 99) continue;
           if (allowMul && mulCount === 0) continue;
 
           // Place Bonus Gem on an intermediate node distinct from flipIdx
@@ -1644,7 +1645,7 @@
         }, 620);
       }
 
-      function initMode(mode, customPuzzle) {
+      function initMode(mode, customPuzzle, isInitialBoot) {
         stopDemo();
         state.mode = mode;
         state.showHeatmap = false;
@@ -1660,7 +1661,7 @@
           loadStorage();
           const firstOpen = state.results.findIndex(r => !r);
           state.roundIdx = firstOpen === -1 ? 2 : firstOpen;
-          if (state.restoredSession) {
+          if (isInitialBoot && state.restoredSession) {
             setTimeout(() => showToast('👋 Welcome back! Resumed your saved score & trail.'), 350);
           }
           el.modeBadge.textContent = 'Daily';
@@ -1933,15 +1934,15 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = [
-            'flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold transition border flex items-center justify-center gap-1',
+            'flex-1 h-8 px-1.5 rounded-lg text-[11px] font-bold transition border flex items-center justify-center gap-1 whitespace-nowrap',
             active
-              ? 'bg-[#FF4500]/20 border-[#FF4500] text-[var(--text-primary)]'
+              ? 'bg-[#FF4500] border-[#FF7A45] text-white shadow-md'
               : res
                 ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/25'
                 : 'btn-surface text-muted'
           ].join(' ');
           const crown = res && res.gotGem ? '💎' : '';
-          btn.innerHTML = `<span>${p.config.label}</span>${res ? `<span class="text-[10px]">${'★'.repeat(res.stars)}${crown}</span>` : ''}`;
+          btn.innerHTML = `<span>${p.config.label}</span>${res ? `<span class="text-[9px] leading-none">${'★'.repeat(res.stars)}${crown}</span>` : ''}`;
           btn.addEventListener('click', () => loadRound(i));
           el.roundTabs.appendChild(btn);
         });
@@ -2670,7 +2671,7 @@
 
       window.onload = function () {
         ParticleFX.init(el.fxCanvas);
-        initMode('daily');
+        initMode('daily', null, true);
       };
     })();
   </script>
