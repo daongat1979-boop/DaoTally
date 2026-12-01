@@ -2224,6 +2224,10 @@
               } else if (pos >= 0 && pos < recordPath.length - 1) {
                 makerState.recordPath = recordPath.slice(0, pos + 1);
               } else if (pos === -1 && isAdjacent(tip, tile.idx, size)) {
+                if (tile.op === '÷' && computePathValue({ tiles, startIdx: makerState.startIdx }, recordPath) % tile.num !== 0) {
+                  showToast('÷2 needs an even number!');
+                  return;
+                }
                 recordPath.push(tile.idx);
               }
               renderMaker();
