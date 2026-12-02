@@ -68,6 +68,8 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       user-select: none;
     }
 
@@ -340,8 +342,8 @@
       </div>
 
       <div class="flex items-center gap-1 shrink-0">
-        <button id="btnCreate" type="button" title="Create Custom Puzzle" aria-label="Create Custom Puzzle" class="px-1.5 py-1.5 rounded-lg bg-[#FF4500]/15 hover:bg-[#FF4500]/25 border border-[#FF4500]/35 text-[#FF6A33] text-[10px] font-extrabold transition">
-          ✨ Create
+        <button id="btnCreate" type="button" title="Create Custom Puzzle" aria-label="Create Custom Puzzle" class="px-1.5 py-1 rounded-lg bg-[#FF4500]/15 hover:bg-[#FF4500]/25 border border-[#FF4500]/35 text-[#FF6A33] text-[11px] font-extrabold transition">
+          ✨
         </button>
         <button id="btnLeaderboard" type="button" title="Subreddit Leaderboard" aria-label="Subreddit Leaderboard" class="btn-surface p-1.5 rounded-lg border transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8M12 17v4M6 4h12v5a6 6 0 11-12 0V4zM6 6H3v2a3 3 0 003 3M18 6h3v2a3 3 0 01-3 3"/></svg>
@@ -500,7 +502,7 @@
 
     <!-- Subtle Footer Tip & Community Counter -->
     <div class="surface-sub px-3.5 py-2 border-t flex items-center justify-between text-[11px] text-muted">
-      <span id="communityPulseFooter">v4.0 · <strong class="text-[var(--text-primary)]">142</strong> solved · <span id="polarityStatus" class="text-violet-400 font-bold">☯ Normal</span></span>
+      <span id="communityPulseFooter">v4.2 · <strong class="text-[var(--text-primary)]">142</strong> solved · <span id="polarityStatus" class="text-violet-400 font-bold">☯ Normal</span></span>
       <button id="btnViewSummary" type="button" class="hidden text-emerald-400 font-bold hover:underline shrink-0 ml-2">
         Result Card →
       </button>
@@ -780,7 +782,8 @@
 
       function isValidPathForPuzzle(puzzle, path, requireWin) {
         if (!puzzle || !Array.isArray(path) || path.length < 1 || path.length > puzzle.tiles.length) return false;
-        if (requireWin && path.length < 3) return false;
+        const minWinLen = puzzle.parSteps === 1 ? 2 : 3;
+        if (requireWin && path.length < minWinLen) return false;
         if (path[0] !== puzzle.startIdx) return false;
         const seen = new Set([path[0]]);
         let val = puzzle.tiles[path[0]].num;
@@ -1940,7 +1943,11 @@
       function handleTileInteract(tileIdx, isDragMove) {
         if (state.isDemoRunning) stopDemo();
         const puzzle = getCurrentPuzzle();
-        if (state.results[state.roundIdx] || state.isPaused || state.isTimedOut) return;
+        if (state.results[state.roundIdx]) {
+          if (!isDragMove) showToast('Round cleared! Tap ↺ Replay to play again.');
+          return;
+        }
+        if (state.isPaused || state.isTimedOut) return;
         const tile = puzzle.tiles[tileIdx];
         if (!tile || tile.isWall) return;
 
@@ -1997,7 +2004,8 @@
       function checkWinCondition() {
         const puzzle = getCurrentPuzzle();
         const steps = state.path.length - 1;
-        if (steps < 2) return;
+        const minSteps = puzzle.parSteps === 1 ? 1 : 2;
+        if (steps < minSteps) return;
         const val = computePathValue(puzzle, state.path);
         if (val !== puzzle.target) return;
 
@@ -2289,10 +2297,11 @@
         }
 
         el.btnUndo.disabled = isWon || state.path.length <= 1;
-        el.btnReset.disabled = isWon || state.path.length <= 1;
+        el.btnReset.disabled = !isWon && state.path.length <= 1;
+        el.btnReset.textContent = isWon ? '↺ Replay' : '↺ Reset';
         el.btnHint.disabled = isWon;
 
-        const allDone = (state.mode === 'daily' || state.mode === 'practice') && state.results.every(Boolean);
+        const allDone = state.mode === 'daily' && state.results.every(Boolean);
         el.btnViewSummary.classList.toggle('hidden', !allDone);
 
         // Render Grid
@@ -2305,9 +2314,12 @@
 
         const boardFlipped = typeof puzzle.flipIdx === 'number' && puzzle.flipIdx >= 0 && state.path.includes(puzzle.flipIdx);
         if (el.polarityStatus) {
+          const fallbackLabel = state.mode === 'practice'
+            ? `Practice Lv ${state.practiceConfig.steps}`
+            : (state.mode === 'rush' ? `Rush S${state.rushStage}` : '✨ Warm-up');
           el.polarityStatus.textContent = puzzle.flipIdx >= 0
             ? (boardFlipped ? '☯ FLIPPED (+↔−)' : '☯ Flip Ready')
-            : '✨ Warm-up';
+            : fallbackLabel;
           el.polarityStatus.className = boardFlipped ? 'text-violet-300 font-black' : 'text-violet-400 font-bold';
         }
 
@@ -2788,7 +2800,18 @@
       el.btnReset.addEventListener('click', () => {
         if (state.isDemoRunning) stopDemo();
         const puzzle = getCurrentPuzzle();
-        if (!state.results[state.roundIdx] && !state.isPaused && !state.isTimedOut) {
+        if (state.results[state.roundIdx]) {
+          state.results[state.roundIdx] = null;
+          if (state.mode === 'daily') {
+            state.inProgressByRound[state.roundIdx] = null;
+            saveStorage();
+          }
+          AudioEngine.playUndo();
+          loadRound(state.roundIdx);
+          showToast('↺ Replaying round — tap tiles to solve!');
+          return;
+        }
+        if (!state.isPaused && !state.isTimedOut) {
           state.path = [puzzle.startIdx];
           state.hintTileIdx = null;
           AudioEngine.playUndo();
