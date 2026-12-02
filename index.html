@@ -354,6 +354,9 @@
           <svg id="iconSoundOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
           <svg id="iconSoundOff" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg>
         </button>
+        <button id="btnSettings" type="button" title="Practice Settings" aria-label="Practice Settings" class="btn-surface p-1.5 rounded-lg border transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
         <button id="btnHelp" type="button" title="How to Play" aria-label="How to Play" class="btn-surface p-1.5 rounded-lg border transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
         </button>
@@ -497,9 +500,55 @@
 
     <!-- Subtle Footer Tip & Community Counter -->
     <div class="surface-sub px-3.5 py-2 border-t flex items-center justify-between text-[11px] text-muted">
-      <span id="communityPulseFooter">v3.9 · <strong class="text-[var(--text-primary)]">142</strong> solved · <span id="polarityStatus" class="text-violet-400 font-bold">☯ Normal</span></span>
+      <span id="communityPulseFooter">v4.0 · <strong class="text-[var(--text-primary)]">142</strong> solved · <span id="polarityStatus" class="text-violet-400 font-bold">☯ Normal</span></span>
       <button id="btnViewSummary" type="button" class="hidden text-emerald-400 font-bold hover:underline shrink-0 ml-2">
         Result Card →
+      </button>
+    </div>
+  </div>
+
+
+  <!-- Practice Settings Modal (v4.0) -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="app-shell modal-pop w-full max-w-sm border rounded-2xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-black">⚙️ Practice Settings</h2>
+          <p class="text-[11px] text-muted">Customize operations & target cap (no auto-jump)</p>
+        </div>
+        <button id="btnCloseSettings" type="button" class="btn-surface p-1.5 rounded-lg border text-xs font-bold">✕</button>
+      </div>
+
+      <div class="mt-4 space-y-4">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold">Operations (Steps)</span>
+            <span id="settingsStepsVal" class="text-xs font-black text-sky-400">1 op</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5" id="settingsStepGrid"></div>
+          <p class="text-[10px] text-muted mt-1">1–4 ops use 3×3 grid · 5–10 ops use 4×4 grid.</p>
+        </div>
+
+        <div>
+          <span class="text-xs font-bold block mb-1.5">Target Number Limit</span>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="btnCap100" type="button" data-cap="99" class="py-2 rounded-xl border text-xs font-extrabold transition">&lt; 100</button>
+            <button id="btnCap1000" type="button" data-cap="999" class="py-2 rounded-xl border text-xs font-extrabold transition">&lt; 1,000</button>
+            <button id="btnCapNone" type="button" data-cap="0" class="py-2 rounded-xl border text-xs font-extrabold transition">No Limit</button>
+          </div>
+        </div>
+
+        <div class="surface-sub border rounded-xl p-3 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold">Lock Level (No Auto-Jump)</div>
+            <div class="text-[10px] text-muted">Stay at the same op count after solving.</div>
+          </div>
+          <button id="btnToggleLockLevel" type="button" class="px-3 py-1.5 rounded-lg border text-xs font-extrabold transition shrink-0">🔒 Locked</button>
+        </div>
+      </div>
+
+      <button id="btnApplySettings" type="button" class="mt-5 w-full py-2.5 rounded-xl bg-gradient-to-r from-[#FF571A] to-[#E03D00] hover:brightness-110 text-xs font-extrabold text-white shadow-lg transition">
+        Apply &amp; Play Practice →
       </button>
     </div>
   </div>
@@ -1075,19 +1124,21 @@
           let mulCount = 0;
           let mathOk = true;
 
+          const maxCap = (typeof config.maxTarget === 'number' && config.maxTarget > 0) ? config.maxTarget : (typeof config.maxTarget === 'number' && config.maxTarget === 0 ? 999999 : 99);
+          const safeAddCap = Math.min(maxCap, maxCap - 2);
           for (let i = 1; i < walk.length; i++) {
             const cellIdx = walk[i];
             const choices = [];
             for (let n = 2; n <= 9; n++) {
-              if (running + n <= 95) choices.push({ op: '+', num: n, w: 3 });
+              if (running + n <= safeAddCap) choices.push({ op: '+', num: n, w: 3 });
             }
             for (let n = 1; n <= 7; n++) {
               if (running - n >= 2) choices.push({ op: '-', num: n, w: 2 });
             }
-            const maxMul = config.id === 2 ? 2 : 1;
-            if (allowMul && mulCount < maxMul && running >= 3 && running <= 32) {
-              if (running * 2 <= 96) choices.push({ op: '×', num: 2, w: 5 });
-              if (config.id === 2 && running * 3 <= 96) choices.push({ op: '×', num: 3, w: 4 });
+            const maxMul = config.id === 2 || parSteps >= 5 ? 2 : 1;
+            if (allowMul && mulCount < maxMul && running >= 3 && running * 2 <= maxCap) {
+              choices.push({ op: '×', num: 2, w: 5 });
+              if ((config.id === 2 || parSteps >= 5) && running * 3 <= maxCap) choices.push({ op: '×', num: 3, w: 4 });
             }
             if (allowDiv && running >= 8 && running % 2 === 0) {
               choices.push({ op: '÷', num: 2, w: 5 });
@@ -1115,9 +1166,11 @@
             };
           }
 
-          const minTarget = config.id === 0 ? 18 : 14;
-          if (!mathOk || running === startVal || running < minTarget || running > 99) continue;
-          if (allowMul && mulCount === 0) continue;
+          const minTarget = typeof config.minTarget === 'number'
+            ? config.minTarget
+            : (parSteps === 1 ? 4 : parSteps === 2 ? 8 : (config.id === 0 ? 18 : 14));
+          if (!mathOk || running === startVal || running < minTarget || running > maxCap) continue;
+          if (allowMul && parSteps >= 3 && mulCount === 0) continue;
 
           // Place Bonus Gem on an intermediate node distinct from flipIdx
           let gemIdx = -1;
@@ -1166,7 +1219,7 @@
             const nt = tiles[n];
             return nt && !nt.isWall && applyOp(startVal, nt) === running;
           });
-          if (hasTrivial1Step) continue;
+          if (parSteps > 1 && hasTrivial1Step) continue;
 
           return { config, size, startIdx, gemIdx, flipIdx, target: running, parSteps, solution: walk, tiles };
         }
@@ -1238,6 +1291,11 @@
         rushUnranked: false,
         rushAdvanceTimeoutId: null,
         cleanCombo: 0,
+        practiceConfig: {
+          steps: 1,
+          maxTarget: 99,
+          autoAdvance: false
+        },
         lastCompletedDate: null,
         claimedFlair: null,
         commentPosted: false,
@@ -1264,6 +1322,15 @@
           state.rushBestScore = safeNonNegInt(parsed.rushBestScore, 1000000);
           state.rushCheckpointStage = Math.max(1, safeNonNegInt(parsed.rushCheckpointStage, 10000));
           state.rushCheckpointScore = safeNonNegInt(parsed.rushCheckpointScore, 1000000);
+          if (parsed.practiceConfig && typeof parsed.practiceConfig === 'object') {
+            const st = Math.max(1, Math.min(10, safeNonNegInt(parsed.practiceConfig.steps, 10) || 1));
+            const mt = [0, 99, 999].includes(Number(parsed.practiceConfig.maxTarget)) ? Number(parsed.practiceConfig.maxTarget) : 99;
+            state.practiceConfig = {
+              steps: st,
+              maxTarget: mt,
+              autoAdvance: Boolean(parsed.practiceConfig.autoAdvance)
+            };
+          }
           state.lastCompletedDate = typeof parsed.lastCompletedDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.lastCompletedDate)
             ? parsed.lastCompletedDate
             : null;
@@ -1321,6 +1388,7 @@
             rushBestScore: state.rushBestScore,
             rushCheckpointStage: state.rushCheckpointStage,
             rushCheckpointScore: state.rushCheckpointScore,
+            practiceConfig: state.practiceConfig,
             lastCompletedDate: state.lastCompletedDate,
             claimedFlair: state.claimedFlair,
             theme: state.theme,
@@ -1389,6 +1457,16 @@
         btnMute: document.getElementById('btnMute'),
         iconSoundOn: document.getElementById('iconSoundOn'),
         iconSoundOff: document.getElementById('iconSoundOff'),
+        btnSettings: document.getElementById('btnSettings'),
+        settingsModal: document.getElementById('settingsModal'),
+        btnCloseSettings: document.getElementById('btnCloseSettings'),
+        settingsStepsVal: document.getElementById('settingsStepsVal'),
+        settingsStepGrid: document.getElementById('settingsStepGrid'),
+        btnCap100: document.getElementById('btnCap100'),
+        btnCap1000: document.getElementById('btnCap1000'),
+        btnCapNone: document.getElementById('btnCapNone'),
+        btnToggleLockLevel: document.getElementById('btnToggleLockLevel'),
+        btnApplySettings: document.getElementById('btnApplySettings'),
         btnHelp: document.getElementById('btnHelp'),
         btnLeaderboard: document.getElementById('btnLeaderboard'),
         polarityStatus: document.getElementById('polarityStatus'),
@@ -1792,15 +1870,33 @@
           el.btnPractice.textContent = '🔄 New';
         } else {
           state.practiceSeedCounter++;
-          const seedBase = `practice-${Date.now()}-${state.practiceSeedCounter}`;
-          state.puzzles = ROUND_CONFIGS.map(cfg => generatePuzzle(cfg, `${seedBase}-r${cfg.id}`));
-          state.results = [null, null, null];
-          state.hintUsedByRound = [false, false, false];
-          state.demoUsedByRound = [false, false, false];
+          const pc = state.practiceConfig || { steps: 1, maxTarget: 99, autoAdvance: false };
+          const steps = Math.max(1, Math.min(10, pc.steps || 1));
+          const size = steps <= 4 ? 3 : 4;
+          const timeLimitSec = steps <= 2 ? 30 : steps <= 4 ? 40 : steps <= 6 ? 55 : steps <= 8 ? 75 : 90;
+          const cfg = {
+            id: 0,
+            label: `Lv ${steps}`,
+            size,
+            parSteps: steps,
+            timeLimitSec,
+            allowMul: steps >= 2,
+            allowDiv: steps >= 3,
+            walls: steps <= 2 ? 0 : steps <= 5 ? 1 : 2,
+            hasGem: steps >= 3,
+            hasFlip: steps >= 3,
+            maxTarget: pc.maxTarget
+          };
+          const seedBase = `practice-${Date.now()}-${state.practiceSeedCounter}-s${steps}-c${pc.maxTarget}`;
+          state.puzzles = [generatePuzzle(cfg, seedBase)];
+          state.results = [null];
+          state.hintUsedByRound = [false];
+          state.demoUsedByRound = [false];
           state.roundIdx = 0;
+          const capLabel = pc.maxTarget === 0 ? 'No Limit' : `< ${pc.maxTarget + 1}`;
           el.modeBadge.textContent = 'Practice';
           el.modeBadge.className = 'text-[8px] font-bold uppercase tracking-wide px-1 py-[1px] rounded bg-sky-500/20 text-sky-400 border border-sky-500/30 shrink-0';
-          el.dateSubtitle.textContent = 'Endless Random Seed';
+          el.dateSubtitle.textContent = `${steps} op${steps > 1 ? 's' : ''} · ${capLabel} · ${pc.autoAdvance ? 'Auto +1' : 'Locked'}`;
           el.btnPractice.textContent = '🎲 New';
         }
         updateModeButtons();
@@ -2029,6 +2125,10 @@
         const nextOpen = state.results.findIndex(r => !r);
         if (state.mode === 'custom') {
           el.btnNextRound.textContent = 'Back to Daily →';
+        } else if (state.mode === 'practice') {
+          const pc = state.practiceConfig;
+          const nextSteps = pc.autoAdvance ? Math.min(10, pc.steps + 1) : pc.steps;
+          el.btnNextRound.textContent = `🎲 Next (${nextSteps} op${nextSteps > 1 ? 's' : ''}) →`;
         } else {
           el.btnNextRound.textContent = allDone ? 'See Daily Result Card →' : `Next: ${state.puzzles[nextOpen].config.label} →`;
         }
@@ -2083,6 +2183,15 @@
           pill.className = 'flex-1 h-8 px-2.5 rounded-lg text-[11px] font-extrabold border bg-amber-500/15 border-amber-500/40 text-amber-300 flex items-center justify-between';
           pill.innerHTML = `<span>🔥 Stage #${state.rushStage} · <strong>${state.rushScore} pts</strong></span><span class="text-[10px] text-emerald-300">Saved: S${state.rushCheckpointStage} (${state.rushCheckpointScore})</span>`;
           el.roundTabs.appendChild(pill);
+        } else if (state.mode === 'practice') {
+          const pc = state.practiceConfig;
+          const capLabel = pc.maxTarget === 0 ? 'No Limit' : `< ${pc.maxTarget + 1}`;
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'flex-1 h-8 px-2.5 rounded-lg text-[11px] font-extrabold border bg-sky-500/15 border-sky-500/40 text-sky-300 flex items-center justify-between hover:bg-sky-500/25 transition';
+          pill.innerHTML = `<span>🎲 Lv ${pc.steps} (${pc.steps} op${pc.steps > 1 ? 's' : ''}) · ${capLabel}</span><span class="text-[10px]">${pc.autoAdvance ? '📈 Auto +1' : '🔒 Locked'} · ⚙️</span>`;
+          pill.addEventListener('click', () => { pauseGame(true); openSettingsModal(); });
+          el.roundTabs.appendChild(pill);
         } else {
           state.puzzles.forEach((p, i) => {
           const res = state.results[i];
@@ -2105,7 +2214,7 @@
         }
 
         // Daily Flair Motivation Progress
-        const isMulti = state.mode === 'daily' || state.mode === 'practice';
+        const isMulti = state.mode === 'daily';
         el.flairQuestBar.classList.toggle('hidden', !isMulti);
         if (isMulti) {
           const earnedStars = state.results.reduce((s, r) => s + (r ? r.stars : 0), 0);
@@ -2727,6 +2836,14 @@
           initMode('daily');
           return;
         }
+        if (state.mode === 'practice') {
+          if (state.practiceConfig.autoAdvance && state.practiceConfig.steps < 10) {
+            state.practiceConfig.steps += 1;
+            saveStorage();
+          }
+          initMode('practice');
+          return;
+        }
         const nextOpen = state.results.findIndex(r => !r);
         if (nextOpen === -1) openSummaryModal();
         else loadRound(nextOpen);
@@ -2759,6 +2876,72 @@
           initMode('custom', custom);
           showToast(`Published to r/DaoTally (${res.postId})!`);
         }
+      });
+
+
+      // ============================================================
+      // PRACTICE SETTINGS MODAL (v4.0)
+      // ============================================================
+      let draftPracticeConfig = { ...state.practiceConfig };
+
+      function renderSettingsModal() {
+        el.settingsStepsVal.textContent = `${draftPracticeConfig.steps} op${draftPracticeConfig.steps > 1 ? 's' : ''}`;
+        el.settingsStepGrid.innerHTML = '';
+        for (let s = 1; s <= 10; s++) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          const active = draftPracticeConfig.steps === s;
+          b.className = active
+            ? 'py-1.5 rounded-lg border text-xs font-black bg-[#FF4500] border-[#FF7A45] text-white shadow'
+            : 'btn-surface py-1.5 rounded-lg border text-xs font-bold transition';
+          b.textContent = String(s);
+          b.addEventListener('click', () => {
+            draftPracticeConfig.steps = s;
+            renderSettingsModal();
+          });
+          el.settingsStepGrid.appendChild(b);
+        }
+
+        [el.btnCap100, el.btnCap1000, el.btnCapNone].forEach(btn => {
+          const cap = Number(btn.getAttribute('data-cap'));
+          const active = draftPracticeConfig.maxTarget === cap;
+          btn.className = active
+            ? 'py-2 rounded-xl border text-xs font-extrabold transition bg-sky-500/25 border-sky-400 text-sky-300'
+            : 'btn-surface py-2 rounded-xl border text-xs font-extrabold transition';
+        });
+
+        if (draftPracticeConfig.autoAdvance) {
+          el.btnToggleLockLevel.textContent = '📈 Auto +1';
+          el.btnToggleLockLevel.className = 'px-3 py-1.5 rounded-lg border text-xs font-extrabold transition shrink-0 bg-amber-500/20 border-amber-400 text-amber-300';
+        } else {
+          el.btnToggleLockLevel.textContent = '🔒 Locked';
+          el.btnToggleLockLevel.className = 'px-3 py-1.5 rounded-lg border text-xs font-extrabold transition shrink-0 bg-emerald-500/20 border-emerald-400 text-emerald-300';
+        }
+      }
+
+      function openSettingsModal() {
+        draftPracticeConfig = { ...state.practiceConfig };
+        renderSettingsModal();
+        openModal(el.settingsModal);
+      }
+
+      el.btnSettings.addEventListener('click', () => { pauseGame(true); openSettingsModal(); });
+      el.btnCloseSettings.addEventListener('click', () => closeModal(el.settingsModal));
+      [el.btnCap100, el.btnCap1000, el.btnCapNone].forEach(btn => {
+        btn.addEventListener('click', () => {
+          draftPracticeConfig.maxTarget = Number(btn.getAttribute('data-cap'));
+          renderSettingsModal();
+        });
+      });
+      el.btnToggleLockLevel.addEventListener('click', () => {
+        draftPracticeConfig.autoAdvance = !draftPracticeConfig.autoAdvance;
+        renderSettingsModal();
+      });
+      el.btnApplySettings.addEventListener('click', () => {
+        state.practiceConfig = { ...draftPracticeConfig };
+        saveStorage();
+        closeModal(el.settingsModal);
+        initMode('practice');
       });
 
       el.btnHelp.addEventListener('click', () => { pauseGame(true); openModal(el.helpModal); });
