@@ -502,7 +502,7 @@
 
     <!-- Subtle Footer Tip & Community Counter -->
     <div class="surface-sub px-3.5 py-2 border-t flex items-center justify-between text-[11px] text-muted">
-      <span id="communityPulseFooter">v4.2 · <strong class="text-[var(--text-primary)]">142</strong> solved · <span id="polarityStatus" class="text-violet-400 font-bold">☯ Normal</span></span>
+      <span id="communityPulseFooter">v4.3 · <strong class="text-[var(--text-primary)]">142</strong> solved · <span id="polarityStatus" class="text-violet-400 font-bold">☯ Normal</span></span>
       <button id="btnViewSummary" type="button" class="hidden text-emerald-400 font-bold hover:underline shrink-0 ml-2">
         Result Card →
       </button>
@@ -582,6 +582,9 @@
           Next Round →
         </button>
       </div>
+      <button id="btnKeepPlayingRush" type="button" class="hidden mt-2 w-full py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-amber-300 text-xs font-extrabold transition">
+        🔥 Keep Playing (Endless Rush) →
+      </button>
     </div>
   </div>
 
@@ -643,12 +646,15 @@
         <button id="btnPostRedditComment" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#FF571A] to-[#D93A00] hover:brightness-110 text-xs font-extrabold text-white shadow-lg transition">
           💬 Post Result to Reddit Comments
         </button>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btnShareComment" type="button" class="btn-surface py-2 rounded-xl border text-xs font-bold transition">
-            📋 Copy Text
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="btnShareComment" type="button" class="btn-surface py-2 rounded-xl border text-[11px] font-bold transition">
+            📋 Copy
           </button>
-          <button id="btnPlayPracticeFromSum" type="button" class="btn-surface py-2 rounded-xl border text-xs font-bold text-sky-400 transition">
+          <button id="btnPlayPracticeFromSum" type="button" class="btn-surface py-2 rounded-xl border text-[11px] font-bold text-sky-400 transition">
             🎲 Practice
+          </button>
+          <button id="btnPlayRushFromSum" type="button" class="btn-surface py-2 rounded-xl border border-amber-500/40 bg-amber-500/15 text-[11px] font-bold text-amber-300 transition">
+            🔥 Rush
           </button>
         </div>
       </div>
@@ -1488,6 +1494,7 @@
         roundModalFormula: document.getElementById('roundModalFormula'),
         btnInspectHeatmap: document.getElementById('btnInspectHeatmap'),
         btnNextRound: document.getElementById('btnNextRound'),
+        btnKeepPlayingRush: document.getElementById('btnKeepPlayingRush'),
         summaryModal: document.getElementById('summaryModal'),
         summaryTitle: document.getElementById('summaryTitle'),
         sumStars: document.getElementById('sumStars'),
@@ -1503,6 +1510,7 @@
         btnPostRedditComment: document.getElementById('btnPostRedditComment'),
         btnShareComment: document.getElementById('btnShareComment'),
         btnPlayPracticeFromSum: document.getElementById('btnPlayPracticeFromSum'),
+        btnPlayRushFromSum: document.getElementById('btnPlayRushFromSum'),
         createModal: document.getElementById('createModal'),
         btnCloseCreate: document.getElementById('btnCloseCreate'),
         btnMaker3x3: document.getElementById('btnMaker3x3'),
@@ -2140,6 +2148,7 @@
         } else {
           el.btnNextRound.textContent = allDone ? 'See Daily Result Card →' : `Next: ${state.puzzles[nextOpen].config.label} →`;
         }
+        if (el.btnKeepPlayingRush) el.btnKeepPlayingRush.classList.toggle('hidden', !(state.mode === 'daily' && allDone));
         openModal(el.roundModal);
       }
 
@@ -2652,7 +2661,7 @@
       function openModal(m) { m.classList.remove('hidden'); m.classList.add('flex'); }
       function closeModal(m) { m.classList.add('hidden'); m.classList.remove('flex'); }
       function closeAllModals() {
-        [el.roundModal, el.summaryModal, el.createModal, el.helpModal, el.leaderboardModal].forEach(closeModal);
+        [el.roundModal, el.summaryModal, el.createModal, el.helpModal, el.leaderboardModal, el.settingsModal].forEach(closeModal);
       }
 
       let toastTimer = null;
@@ -2749,7 +2758,7 @@
       window.addEventListener('resize', () => { ParticleFX.resize(); drawPathLines(); });
 
       window.addEventListener('keydown', (e) => {
-        if ([el.roundModal, el.summaryModal, el.createModal, el.helpModal, el.leaderboardModal].some(m => !m.classList.contains('hidden'))) {
+        if ([el.roundModal, el.summaryModal, el.createModal, el.helpModal, el.leaderboardModal, el.settingsModal].some(m => !m.classList.contains('hidden'))) {
           if (e.key === 'Escape') closeAllModals();
           return;
         }
@@ -3012,6 +3021,14 @@
       el.btnPlayPracticeFromSum.addEventListener('click', () => {
         closeModal(el.summaryModal);
         initMode('practice');
+      });
+      el.btnPlayRushFromSum.addEventListener('click', () => {
+        closeModal(el.summaryModal);
+        initMode('rush', { fromCheckpoint: state.rushCheckpointScore > 0 });
+      });
+      el.btnKeepPlayingRush.addEventListener('click', () => {
+        closeModal(el.roundModal);
+        initMode('rush', { fromCheckpoint: state.rushCheckpointScore > 0 });
       });
 
       el.btnPause.addEventListener('click', () => {
